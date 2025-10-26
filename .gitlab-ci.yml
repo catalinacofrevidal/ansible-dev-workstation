@@ -1,0 +1,27 @@
+stages:
+  - package
+  - publish
+
+workflow:
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+      when: never
+    - when: always
+
+package:
+  stage: package
+  script:
+    - tar -czvf ${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz roles secrets-base.yml local-install.yml
+    - echo "Se genero el paquete ${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz"
+  artifacts:
+    paths:
+      - ${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz
+    expire_in: 1 hour
+
+publish:
+  stage: publish
+  script:
+    - |
+      curl --location --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
+           --upload-file path/to/file.txt \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/ansible-local/${CI_COMMIT_REF_SLUG}/${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz"
