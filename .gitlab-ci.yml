@@ -22,6 +22,6 @@ publish:
   stage: publish
   script:
     - |
-      curl --location --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
+      curl --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
            --upload-file ${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/ansible-local/${CI_COMMIT_REF_SLUG}/${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz"
