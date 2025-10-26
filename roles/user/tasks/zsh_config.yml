@@ -1,0 +1,34 @@
+---
+- name: Clonar repositorio de Oh My ZSH
+  become: true
+  ansible.builtin.git:
+    repo: https://github.com/ohmyzsh/ohmyzsh.git
+    dest: "/home/{{ linux_username }}/.oh-my-zsh"
+    version: master
+    update: false
+
+- name: Clonar repositorio de plugin zsh-syntax-highlighting
+  become: true
+  ansible.builtin.git:
+    repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
+    dest: "/home/{{ linux_username }}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
+    version: master
+    update: false
+
+- name: Cambiar propietario y grupo del directorio de Oh My ZSH
+  become: true
+  ansible.builtin.file:
+    path: "/home/{{ linux_username }}/.oh-my-zsh"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+    state: directory
+    mode: "0755"
+
+- name: Copiar archivo de configuración de ZSH para usuario "{{ linux_username }}"
+  become: true
+  ansible.builtin.copy:
+    src: files/zshrc
+    dest: "/home/{{ linux_username }}/.zshrc"
+    mode: "0644"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"

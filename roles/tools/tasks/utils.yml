@@ -1,0 +1,30 @@
+---
+- name: Instalar utilidades en Fedora
+  when: ansible_facts['os_family'] == "RedHat"
+  block:
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.dnf:
+        update_cache: true
+
+    - name: Instalar paquetes de utilidades
+      become: true
+      ansible.builtin.dnf:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ tools_fedora_pkgs }}"
+
+- name: Instalar utilidades en Ubuntu
+  when: ansible_facts['os_family'] == "Debian"
+  block:
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Instalar paquetes de utilidades
+      become: true
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ tools_ubuntu_pkgs }}"

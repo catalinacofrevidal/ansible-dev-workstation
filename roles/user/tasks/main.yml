@@ -1,0 +1,6 @@
+---
+- name: Crear usuario
+  ansible.builtin.include_tasks: create_user.yml
+
+- name: Configurar ZSH
+  ansible.builtin.include_tasks: zsh_config.yml

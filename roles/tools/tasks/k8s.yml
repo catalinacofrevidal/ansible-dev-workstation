@@ -1,0 +1,119 @@
+---
+- name: Instalar herramientas Kubernetes en Fedora
+  when: ansible_facts['os_family'] == "RedHat"
+  block:
+    - name: Agregar repositorio de Kubernetes
+      become: true
+      ansible.builtin.yum_repository:
+        name: kubernetes
+        description: Kubernetes
+        baseurl: https://pkgs.k8s.io/core:/stable:/v{{ tools_k8s_version }}/rpm/
+        gpgcheck: true
+        gpgkey: https://pkgs.k8s.io/core:/stable:/v{{ tools_k8s_version }}/rpm/repodata/repomd.xml.key
+        enabled: true
+
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.dnf:
+        update_cache: true
+
+    - name: Instalar kubectl
+      become: true
+      ansible.builtin.dnf:
+        name: kubectl
+        state: present
+
+- name: Instalar herramientas Kubernetes en Ubuntu
+  when: ansible_facts['os_family'] == "Debian"
+  block:
+    - name: Crear directorio de keyrings
+      become: true
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Verificar si GPG key de Kubernetes ya está importada
+      ansible.builtin.stat:
+        path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      register: tools_k8s_gpg_key_check
+
+    - name: Descargar GPG key de Kubernetes
+      become: true
+      ansible.builtin.get_url:
+        url: "https://pkgs.k8s.io/core:/stable:/v{{ tools_k8s_version }}/deb/Release.key"
+        dest: /tmp/kubernetes.gpg
+        mode: "0644"
+        owner: root
+        group: root
+      when: not tools_k8s_gpg_key_check.stat.exists
+
+    - name: Importar GPG key de Kubernetes
+      become: true
+      ansible.builtin.command: |
+        gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg /tmp/kubernetes.gpg
+      args:
+        creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      when: not tools_k8s_gpg_key_check.stat.exists
+
+    - name: Eliminar archivo temporal de GPG key
+      become: true
+      ansible.builtin.file:
+        path: /tmp/kubernetes.gpg
+        state: absent
+      when: not tools_k8s_gpg_key_check.stat.exists
+
+    - name: Agregar repositorio de Kubernetes
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/kubernetes.list
+        content: >
+          deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg]
+          https://pkgs.k8s.io/core:/stable:/v{{ tools_k8s_version }}/deb/ /
+        mode: "0644"
+        owner: root
+        group: root
+
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Instalar kubectl
+      become: true
+      ansible.builtin.apt:
+        name: kubectl
+        state: present
+
+- name: Verificar si minikube ya está instalado
+  ansible.builtin.stat:
+    path: /usr/local/bin/minikube
+  register: tools_minikube_check
+
+- name: Download minikube binary
+  become: true
+  ansible.builtin.get_url:
+    url: https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+    dest: /tmp/minikube-linux-amd64
+    mode: "0755"
+    owner: root
+    group: root
+  when: not tools_minikube_check.stat.exists
+
+- name: Install minikube binary
+  become: true
+  ansible.builtin.copy:
+    src: /tmp/minikube-linux-amd64
+    dest: /usr/local/bin/minikube
+    mode: "0755"
+    owner: root
+    group: root
+    remote_src: true
+  when: not tools_minikube_check.stat.exists
+
+- name: Remove temporary minikube binary
+  become: true
+  ansible.builtin.file:
+    path: /tmp/minikube-linux-amd64
+    state: absent
+  when: not tools_minikube_check.stat.exists

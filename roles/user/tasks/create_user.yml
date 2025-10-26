@@ -1,0 +1,57 @@
+---
+- name: Instalar mkpasswd en Fedora
+  become: true
+  ansible.builtin.dnf:
+    name: mkpasswd
+    state: present
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Instalar whois en Ubuntu
+  become: true
+  ansible.builtin.apt:
+    name: whois
+    state: present
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Crear grupo "{{ linux_username }}"
+  become: true
+  ansible.builtin.group:
+    name: "{{ linux_username }}"
+    state: present
+
+- name: Generar hash de contraseña
+  become: true
+  ansible.builtin.shell: |
+    set -o pipefail
+    echo "{{ linux_password }}" | mkpasswd -s -m sha-512
+  register: user_password_hash
+  changed_when: false
+  args:
+    executable: /bin/bash
+
+- name: Crear usuario "{{ linux_username }}"
+  become: true
+  ansible.builtin.user:
+    name: "{{ linux_username }}"
+    password: "{{ user_password_hash.stdout }}"
+    state: present
+    shell: /bin/zsh
+    create_home: true
+    home: "/home/{{ linux_username }}"
+    groups:
+      - "{{ linux_username }}"
+      - "{{ 'sudo' if ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
+    append: true
+    generate_ssh_key: true
+    ssh_key_bits: 4096
+    ssh_key_file: ".ssh/id_rsa"
+    update_password: on_create
+
+- name: Permitir sudo sin contraseña para "{{ linux_username }}"
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/{{ linux_username }}
+    content: "{{ linux_username }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"

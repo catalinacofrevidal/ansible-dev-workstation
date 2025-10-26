@@ -1,0 +1,27 @@
+---
+- name: Instalar Python
+  ansible.builtin.include_tasks: python.yml
+
+- name: Instalar Docker
+  ansible.builtin.include_tasks: docker.yml
+
+- name: Instalar herramientas de Kubernetes
+  ansible.builtin.include_tasks: k8s.yml
+
+- name: Instalar Go
+  ansible.builtin.include_tasks: go.yml
+
+- name: Instalar Vagrant
+  ansible.builtin.include_tasks: vagrant.yml
+
+- name: Instalar Visual Studio Code
+  ansible.builtin.include_tasks: vscode.yml
+
+- name: Configurar Terminator
+  ansible.builtin.include_tasks: terminator.yml
+
+- name: Instalar VirtualBox
+  ansible.builtin.include_tasks: virtualbox.yml
+
+- name: Instalar Ansible
+  ansible.builtin.include_tasks: ansible.yml

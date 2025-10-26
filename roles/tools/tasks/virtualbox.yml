@@ -1,0 +1,123 @@
+---
+- name: Instalar VirtualBox en Fedora
+  when: ansible_facts['os_family'] == "RedHat"
+  block:
+    - name: Verificar si GPG key de VirtualBox ya está importada
+      ansible.builtin.stat:
+        path: /etc/pki/rpm-gpg/oracle-virtualbox-2016.asc
+      register: tools_vbox_rpm_key_check
+
+    - name: Descargar GPG key de VirtualBox
+      become: true
+      ansible.builtin.get_url:
+        url: https://www.virtualbox.org/download/oracle_vbox_2016.asc
+        dest: /tmp/oracle_vbox_2016.asc
+        mode: "0644"
+        owner: root
+        group: root
+      when: not tools_vbox_rpm_key_check.stat.exists
+
+    - name: Importar GPG key de VirtualBox
+      become: true
+      ansible.builtin.command: >
+        bash -lc "rpm --import /tmp/oracle_vbox_2016.asc && install -m 0644 /tmp/oracle_vbox_2016.asc /etc/pki/rpm-gpg/oracle-virtualbox-2016.asc"
+      args:
+        creates: /etc/pki/rpm-gpg/oracle-virtualbox-2016.asc
+      when: not tools_vbox_rpm_key_check.stat.exists
+
+    - name: Eliminar archivo temporal de GPG key
+      become: true
+      ansible.builtin.file:
+        path: /tmp/oracle_vbox_2016.asc
+        state: absent
+      when: not tools_vbox_rpm_key_check.stat.exists
+
+    - name: Agregar repositorio de VirtualBox
+      become: true
+      ansible.builtin.get_url:
+        url: https://download.virtualbox.org/virtualbox/rpm/fedora/virtualbox.repo
+        dest: /etc/yum.repos.d/virtualbox.repo
+        mode: "0644"
+        owner: root
+        group: root
+
+    - name: Ajustar GPG key para usar llave local
+      become: true
+      ansible.builtin.replace:
+        path: /etc/yum.repos.d/virtualbox.repo
+        regexp: '(^\s*gpgkey\s*=\s*).*$'
+        replace: '\1file:///etc/pki/rpm-gpg/oracle-virtualbox-2016.asc'
+      when: tools_vbox_rpm_key_check.stat.exists
+
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.dnf:
+        update_cache: true
+
+    - name: Instalar VirtualBox
+      become: true
+      ansible.builtin.dnf:
+        name: VirtualBox-7.2*
+        state: present
+
+- name: Instalar VirtualBox en Debian/Ubuntu
+  when: ansible_facts['os_family'] == "Debian"
+  block:
+    - name: Crear directorio de keyrings
+      become: true
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Verificar si GPG key de VirtualBox ya está importada
+      ansible.builtin.stat:
+        path: /usr/share/keyrings/oracle-virtualbox-2016.gpg
+      register: tools_vbox_gpg_key_check
+
+    - name: Descargar GPG key de VirtualBox
+      become: true
+      ansible.builtin.get_url:
+        url: https://www.virtualbox.org/download/oracle_vbox_2016.asc
+        dest: /tmp/oracle_vbox_2016.asc
+        mode: "0644"
+        owner: root
+        group: root
+      when: not tools_vbox_gpg_key_check.stat.exists
+
+    - name: Importar GPG key de VirtualBox
+      become: true
+      ansible.builtin.command:
+        cmd: gpg --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg --dearmor /tmp/oracle_vbox_2016.asc
+      args:
+        creates: /usr/share/keyrings/oracle-virtualbox-2016.gpg
+      when: not tools_vbox_gpg_key_check.stat.exists
+
+    - name: Eliminar archivo temporal de GPG key
+      become: true
+      ansible.builtin.file:
+        path: /tmp/oracle_vbox_2016.asc
+        state: absent
+      when: not tools_vbox_gpg_key_check.stat.exists
+
+    - name: Agregar repositorio de VirtualBox
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/virtualbox.list
+        content: >
+          deb [arch={{ ansible_architecture }} signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg]
+          https://download.virtualbox.org/virtualbox/debian {{ (ansible_facts['lsb']['codename'] | default(ansible_distribution_release)) }} contrib
+        mode: "0644"
+        owner: root
+        group: root
+
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Instalar VirtualBox
+      become: true
+      ansible.builtin.apt:
+        name: virtualbox
+        state: present

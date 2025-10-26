@@ -1,0 +1,86 @@
+---
+- name: Instalar Vagrant en Fedora
+  when: ansible_facts['os_family'] == "RedHat"
+  block:
+    - name: Agregar repositorio de HashiCorp
+      become: true
+      ansible.builtin.yum_repository:
+        name: hashicorp
+        description: HashiCorp Stable
+        baseurl: https://rpm.releases.hashicorp.com/fedora/$releasever/$basearch/stable
+        gpgcheck: true
+        gpgkey: https://rpm.releases.hashicorp.com/gpg
+        enabled: true
+
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.dnf:
+        update_cache: true
+
+    - name: Instalar Vagrant
+      become: true
+      ansible.builtin.dnf:
+        name: vagrant
+        state: present
+
+- name: Instalar Vagrant en Debian/Ubuntu
+  when: ansible_facts['os_family'] == "Debian"
+  block:
+    - name: Crear directorio de keyrings
+      become: true
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Verificar si GPG key de HashiCorp ya está importada
+      ansible.builtin.stat:
+        path: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+      register: tools_hashicorp_gpg_key_check
+
+    - name: Descargar clave GPG de HashiCorp
+      become: true
+      ansible.builtin.get_url:
+        url: https://apt.releases.hashicorp.com/gpg
+        dest: /tmp/hashicorp.gpg
+        mode: "0644"
+        owner: root
+        group: root
+      when: not tools_hashicorp_gpg_key_check.stat.exists
+
+    - name: Importar GPG key de HashiCorp
+      become: true
+      ansible.builtin.command:
+        cmd: gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg /tmp/hashicorp.gpg
+      args:
+        creates: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+      when: not tools_hashicorp_gpg_key_check.stat.exists
+
+    - name: Eliminar archivo temporal de clave
+      become: true
+      ansible.builtin.file:
+        path: /tmp/hashicorp.gpg
+        state: absent
+      when: not tools_hashicorp_gpg_key_check.stat.exists
+
+    - name: Agregar repositorio de HashiCorp
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/hashicorp.list
+        content: >
+          deb [arch={{ ansible_architecture }} signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg]
+          https://apt.releases.hashicorp.com {{ (ansible_facts['lsb']['codename'] | default(ansible_distribution_release)) }} main
+        mode: "0644"
+        owner: root
+        group: root
+
+    - name: Actualizar cache de repositorios
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Instalar Vagrant
+      become: true
+      ansible.builtin.apt:
+        name: vagrant
+        state: present

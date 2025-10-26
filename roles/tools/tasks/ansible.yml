@@ -1,0 +1,7 @@
+---
+- name: Instalar ansible
+  become: true
+  ansible.builtin.pip:
+    name: ansible-dev-tools
+    state: present
+    executable: pip3

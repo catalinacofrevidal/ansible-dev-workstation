@@ -1,0 +1,49 @@
+---
+- name: Instalar paquete pip requests
+  become: true
+  ansible.builtin.pip:
+    name: requests
+    state: present
+    executable: pip3
+
+- name: Crear directorio de plugins
+  become: true
+  ansible.builtin.file:
+    path: "/home/{{ linux_username }}/.config/terminator/plugins"
+    state: directory
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+    mode: "0755"
+
+- name: Crear headers para GitHub API
+  ansible.builtin.set_fact:
+    gh_headers: "{{ {'Authorization': 'Bearer ' ~ github_token} }}"
+  when: github_token is defined and github_token | length > 0
+
+- name: Obtener plugin Terminator Themes
+  become: true
+  vars:
+    gh_api_headers: "{{ (gh_headers | default({})) | combine({'Accept': 'application/vnd.github.v3.raw'}) }}"
+  ansible.builtin.uri:
+    url: "https://api.github.com/repos/EliverLara/terminator-themes/contents/plugin/terminator-themes.py"
+    headers: "{{ gh_api_headers }}"
+    return_content: yes
+  register: gh_plugin
+
+- name: Guardar plugin Terminator Themes
+  become: true
+  ansible.builtin.copy:
+    content: "{{ gh_plugin.content }}"
+    dest: "/home/{{ linux_username }}/.config/terminator/plugins/terminator_themes.py"
+    mode: "0644"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+
+- name: Copiar archivo de configuración de Terminator para usuario "{{ linux_username }}"
+  become: true
+  ansible.builtin.copy:
+    src: files/terminator_config
+    dest: "/home/{{ linux_username }}/.config/terminator/config"
+    mode: "0644"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
