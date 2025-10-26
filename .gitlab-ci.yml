@@ -23,5 +23,5 @@ publish:
   script:
     - |
       curl --location --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
-           --upload-file path/to/file.txt \
+           --upload-file ${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/ansible-local/${CI_COMMIT_REF_SLUG}/${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}.tar.gz"
