@@ -25,3 +25,6 @@
 
 - name: Instalar Ansible
   ansible.builtin.include_tasks: ansible.yml
+
+- name: Instalar Maven
+  ansible.builtin.include_tasks: maven.yml

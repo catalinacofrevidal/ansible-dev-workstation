@@ -1,5 +1,8 @@
 ---
 tools_k8s_version: "1.34"
+tools_java_version: "21"
+tools_maven_version: "3.9.11"
+
 tools_common_utils:
   - jq
   - curl
@@ -15,6 +18,8 @@ tools_common_utils:
   - terminator
   - wkhtmltopdf
   - shutter
+  - telnet
+  - net-tools
 
 tools_fedora_utils:
   - dnf-plugins-core
