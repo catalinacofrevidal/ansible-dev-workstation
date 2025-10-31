@@ -3,7 +3,7 @@ ZSH_THEME="robbyrussell"
 DISABLE_MAGIC_FUNCTIONS="true"
 HIST_STAMPS="yyyy/mm/dd"
 
-plugins=(git zsh-syntax-highlighting)
+plugins=(git zsh-syntax-highlighting colorize ansible)
 
 source $ZSH/oh-my-zsh.sh
 source $HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
@@ -11,4 +11,4 @@ source $HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highli
 # source <(kubectl completion zsh)
 # alias k=kubectl
 
-export PATH=$PATH:/usr/local/go/bin:/usr/local/apache-maven/bin:$HOME/go/bin:$HOME/.local/bin
+export PATH=$PATH:$HOME/go/bin:/usr/local/go/bin:/usr/local/apache-maven/bin:$HOME/.local/bin

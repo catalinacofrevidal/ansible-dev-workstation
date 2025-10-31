@@ -28,3 +28,6 @@
 
 - name: Instalar Maven
   ansible.builtin.include_tasks: maven.yml
+
+- name: Instalar nvm
+  ansible.builtin.include_tasks: nvm.yml

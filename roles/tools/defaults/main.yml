@@ -2,6 +2,7 @@
 tools_k8s_version: "1.34"
 tools_java_version: "21"
 tools_maven_version: "3.9.11"
+tools_nvm_version: "0.40.3"
 
 tools_common_utils:
   - jq
