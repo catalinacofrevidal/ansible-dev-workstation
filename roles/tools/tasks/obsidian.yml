@@ -1,0 +1,70 @@
+---
+- name: Crear directorio de Aplicaciones
+  become: true
+  ansible.builtin.file:
+    path: "/home/{{ linux_username }}/Applications"
+    state: directory
+    mode: "0755"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+
+- name: Obtener página de descargas de Obsidian
+  ansible.builtin.uri:
+    url: https://obsidian.md/download
+    return_content: true
+  register: tools_obsidian_download_page
+
+- name: Definir patrón regex para búsqueda de URL
+  ansible.builtin.set_fact:
+    tools_obsidian_pattern: >-
+      https://github\.com/obsidianmd/obsidian-releases/releases/download/[^"\s]+/Obsidian-[^"\s]+\.AppImage
+
+- name: Extraer URL de descarga para Linux AppImage (x64)
+  ansible.builtin.set_fact:
+    tools_obsidian_download_url: >-
+      {{ tools_obsidian_download_page.content |
+      regex_search(tools_obsidian_pattern) }}
+  failed_when: tools_obsidian_download_url is not defined or tools_obsidian_download_url == ''
+
+- name: Extraer nombre del archivo desde la URL de descarga
+  ansible.builtin.set_fact:
+    tools_obsidian_filename: "{{ tools_obsidian_download_url.split('/')[-1] }}"
+  when: tools_obsidian_download_url is defined
+
+- name: Extraer versión de Obsidian desde el nombre del archivo
+  ansible.builtin.set_fact:
+    tools_obsidian_version: "{{ tools_obsidian_filename | regex_search('Obsidian-([0-9]+\\.[0-9]+\\.[0-9]+)\\.AppImage', '\\1') }}"
+  when: tools_obsidian_filename is defined
+
+- name: Descargar e Instalar Obsidian
+  become: true
+  ansible.builtin.get_url:
+    url: "{{ tools_obsidian_download_url }}"
+    dest: "/home/{{ linux_username }}/Applications/{{ tools_obsidian_filename }}"
+    mode: "0775"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+
+- name: Agregar desktop entry para Obsidian
+  become: true
+  ansible.builtin.template:
+    src: obsidian.desktop.j2
+    dest: "/usr/share/applications/obsidian.desktop"
+    mode: "0644"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+  vars:
+    tools_obsidian_appimage_filename: "{{ tools_obsidian_filename }}"
+
+- name: Copiar icono de Obsidian
+  become: true
+  ansible.builtin.copy:
+    src: obsidian.png
+    dest: "/home/{{ linux_username }}/Applications/obsidian.png"
+    mode: "0644"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+
+- name: Actualizar base de datos de aplicaciones desktop
+  become: true
+  ansible.builtin.command: update-desktop-database /usr/share/applications
