@@ -6,12 +6,13 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
 
 - **roles/user**
   - Creación y configuración de usuario.
-  - Instalación y configuración de Zsh.
+  - Instalación y configuración de Zsh con Oh My Zsh, powerlevel10k y plugins.
 - **roles/tools**
   - Instalación y configuración de herramientas:
     - Ansible
     - Docker, Kubectl
     - Go, Python
+    - Maven, nvm
     - Vagrant, VirtualBox
     - VSCode, Terminator
     - Utilidades
@@ -19,6 +20,9 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
 ## Variables
 
 - **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.34.
+- **Versión de Java**: `tools_java_version`. Por defecto 21.
+- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.11.
+- **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.3.
 - **Utilidades comunes**: `tools_common_utils`. Por defecto incluye:
   - jq
   - curl
@@ -34,6 +38,8 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
   - terminator
   - wkhtmltopdf
   - shutter
+  - telnet
+  - net-tools
 - **Utilidades por OS**:
   - **Fedora**: `tools_fedora_utils`. Por defecto incluye:
     - dnf-plugins-core
@@ -60,7 +66,7 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
 - Ejecutar el playbook:
 
   ```bash
-  ansible-playbook -i inventory/local local-install.yml --extra-vars="@secrets.yml" --ask-vault-pass
+  ansible-playbook -c local local-install.yml --extra-vars="@secrets.yml" --ask-vault-pass --ask-become-pass
   ```
 
 ## Testing

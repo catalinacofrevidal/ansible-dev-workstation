@@ -15,6 +15,14 @@
     version: master
     update: false
 
+- name: Clonar repositorio de tema powerlevel10k
+  become: true
+  ansible.builtin.git:
+    repo: https://github.com/romkatv/powerlevel10k.git
+    dest: "/home/{{ linux_username }}/.oh-my-zsh/custom/themes/powerlevel10k"
+    version: master
+    update: false
+
 - name: Cambiar propietario y grupo del directorio de Oh My ZSH
   become: true
   ansible.builtin.file:
@@ -29,6 +37,15 @@
   ansible.builtin.copy:
     src: files/zshrc
     dest: "/home/{{ linux_username }}/.zshrc"
+    mode: "0644"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+
+- name: Copiar archivo de configuración de Powerlevel10k para usuario "{{ linux_username }}"
+  become: true
+  ansible.builtin.copy:
+    src: files/p10k.zsh
+    dest: "/home/{{ linux_username }}/.p10k.zsh"
     mode: "0644"
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"

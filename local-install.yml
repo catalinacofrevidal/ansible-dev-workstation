@@ -1,6 +1,6 @@
 ---
 - name: Instalación local en Ubuntu y Fedora
-  hosts: all
+  hosts: localhost
   tasks:
     - name: Imprimir información del sistema
       ansible.builtin.debug:
