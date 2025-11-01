@@ -1,0 +1,70 @@
+---
+- name: Crear directorio de fuentes
+  ansible.builtin.file:
+    path: /home/{{ linux_username }}/.fonts
+    state: directory
+    mode: "0755"
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+
+- name: Verificar si la fuente Source Code Pro esta instalada
+  ansible.builtin.command:
+    cmd: "fc-list : family"
+  register: user_fonts_list
+  changed_when: false
+
+- name: Evaluar si "Source Code Pro" está en la lista
+  ansible.builtin.set_fact:
+    user_fonts_installed: "{{ 'Source Code Pro' in user_fonts_list.stdout }}"
+
+- name: Instalar Adobe Source Code Pro
+  when: not user_fonts_installed
+  block:
+    - name: Descargar Adobe Source Code Pro
+      become: true
+      ansible.builtin.get_url:
+        url: https://github.com/adobe-fonts/source-code-pro/releases/download/2.042R-u%2F1.062R-i%2F1.026R-vf/OTF-source-code-pro-2.042R-u_1.062R-i.zip
+        dest: /tmp/source-code-pro.zip
+        mode: "0644"
+        owner: root
+        group: root
+
+    - name: Descomprimir Adobe Source Code Pro
+      become: true
+      ansible.builtin.unarchive:
+        src: /tmp/source-code-pro.zip
+        dest: /home/{{ linux_username }}/.fonts
+        mode: "0755"
+        owner: "{{ linux_username }}"
+        group: "{{ linux_username }}"
+
+    - name: Mover fuentes a directorio de fuentes
+      become: true
+      ansible.builtin.shell:
+        cmd: "mv /home/{{ linux_username }}/.fonts/OTF/*.otf /home/{{ linux_username }}/.fonts/"
+      changed_when: false
+
+    - name: Ajustar permisos de directorio de fuentes
+      become: true
+      ansible.builtin.file:
+        path: /home/{{ linux_username }}/.fonts
+        mode: "0755"
+        owner: "{{ linux_username }}"
+        group: "{{ linux_username }}"
+
+    - name: Eliminar archivo descargado
+      become: true
+      ansible.builtin.file:
+        path: /tmp/source-code-pro.zip
+        state: absent
+
+    - name: Eliminar directorio de fuentes temporales
+      become: true
+      ansible.builtin.file:
+        type: directory
+        path: /home/{{ linux_username }}/.fonts/OTF/
+        state: absent
+
+    - name: Actualizar cache de fuentes
+      ansible.builtin.command: fc-cache -f -v
+      changed_when: false

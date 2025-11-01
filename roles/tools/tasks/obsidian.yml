@@ -68,3 +68,4 @@
 - name: Actualizar base de datos de aplicaciones desktop
   become: true
   ansible.builtin.command: update-desktop-database /usr/share/applications
+  changed_when: false

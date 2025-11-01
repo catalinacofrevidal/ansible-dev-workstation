@@ -4,3 +4,6 @@
 
 - name: Configurar ZSH
   ansible.builtin.include_tasks: zsh_config.yml
+
+- name: Configurar fuentes
+  ansible.builtin.include_tasks: fonts.yml
