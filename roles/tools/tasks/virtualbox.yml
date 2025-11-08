@@ -100,12 +100,18 @@
         state: absent
       when: not tools_vbox_gpg_key_check.stat.exists
 
+    - name: Obtener arquitectura para repositorio VirtualBox
+      become: true
+      ansible.builtin.command: dpkg --print-architecture
+      register: tools_vbox_dpkg_arch
+      changed_when: false
+
     - name: Agregar repositorio de VirtualBox
       become: true
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/virtualbox.list
         content: >
-          deb [arch={{ ansible_architecture }} signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg]
+          deb [arch={{ tools_vbox_dpkg_arch.stdout }} signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg]
           https://download.virtualbox.org/virtualbox/debian {{ (ansible_facts['lsb']['codename'] | default(ansible_distribution_release)) }} contrib
         mode: "0644"
         owner: root

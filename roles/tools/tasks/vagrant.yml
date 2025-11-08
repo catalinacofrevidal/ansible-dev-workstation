@@ -63,12 +63,18 @@
         state: absent
       when: not tools_hashicorp_gpg_key_check.stat.exists
 
+    - name: Obtener arquitectura para repositorio HashiCorp
+      become: true
+      ansible.builtin.command: dpkg --print-architecture
+      register: tools_hashicorp_dpkg_arch
+      changed_when: false
+
     - name: Agregar repositorio de HashiCorp
       become: true
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/hashicorp.list
         content: >
-          deb [arch={{ ansible_architecture }} signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg]
+          deb [arch={{ tools_hashicorp_dpkg_arch.stdout }} signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg]
           https://apt.releases.hashicorp.com {{ (ansible_facts['lsb']['codename'] | default(ansible_distribution_release)) }} main
         mode: "0644"
         owner: root
