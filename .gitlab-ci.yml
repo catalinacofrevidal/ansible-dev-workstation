@@ -1,4 +1,5 @@
 stages:
+  - sast
   - package
   - publish
 
@@ -7,6 +8,13 @@ workflow:
     - if: $CI_MERGE_REQUEST_ID
       when: never
     - when: always
+
+ansible-lint:
+  stage: sast
+  image: registry.gitlab.com/catalinacofrevidal/ansible-local/dhi.io/python:3-debian13-dev
+  script:
+    - pip install ansible ansible-lint
+    - ansible-lint
 
 package:
   stage: package
