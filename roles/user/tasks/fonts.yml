@@ -1,5 +1,6 @@
 ---
 - name: Crear directorio de fuentes
+  become: true
   ansible.builtin.file:
     path: /home/{{ linux_username }}/.fonts
     state: directory
@@ -7,18 +8,14 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Verificar si la fuente Source Code Pro esta instalada
-  ansible.builtin.command:
-    cmd: "fc-list : family"
-  register: user_fonts_list
-  changed_when: false
-
-- name: Evaluar si "Source Code Pro" está en la lista
-  ansible.builtin.set_fact:
-    user_fonts_installed: "{{ 'Source Code Pro' in user_fonts_list.stdout }}"
+- name: Comprobar si Source Code Pro ya está instalada
+  become: true
+  ansible.builtin.stat:
+    path: "/home/{{ linux_username }}/.fonts/SourceCodePro-Regular.otf"
+  register: user_fonts_source_code_pro
 
 - name: Instalar Adobe Source Code Pro
-  when: not user_fonts_installed
+  when: not user_fonts_source_code_pro.stat.exists
   block:
     - name: Descargar Adobe Source Code Pro
       become: true
@@ -34,6 +31,7 @@
       ansible.builtin.unarchive:
         src: /tmp/source-code-pro.zip
         dest: /home/{{ linux_username }}/.fonts
+        remote_src: true
         mode: "0755"
         owner: "{{ linux_username }}"
         group: "{{ linux_username }}"
@@ -61,7 +59,6 @@
     - name: Eliminar directorio de fuentes temporales
       become: true
       ansible.builtin.file:
-        type: directory
         path: /home/{{ linux_username }}/.fonts/OTF/
         state: absent
 

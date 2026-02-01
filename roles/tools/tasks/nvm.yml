@@ -1,6 +1,24 @@
 ---
+- name: Check if nvm is installed
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['env']['HOME'] }}/.nvm/nvm.sh"
+  register: tools_nvm_installed
+
+- name: Download nvm install script
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/nvm-sh/nvm/v{{ tools_nvm_version }}/install.sh"
+    dest: "/tmp/nvm-install.sh"
+    mode: "0755"
+  when: not tools_nvm_installed.stat.exists
+
 - name: Install nvm
-  ansible.builtin.shell: >
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v{{ tools_nvm_version }}/install.sh | bash
+  ansible.builtin.command: bash /tmp/nvm-install.sh
   args:
-    creates: "{{ ansible_env.HOME }}/.nvm/nvm.sh"
+    creates: "{{ ansible_facts['env']['HOME'] }}/.nvm/nvm.sh"
+  when: not tools_nvm_installed.stat.exists
+
+- name: Remove nvm install script
+  ansible.builtin.file:
+    path: "/tmp/nvm-install.sh"
+    state: absent
+  when: not tools_nvm_installed.stat.exists
