@@ -4,7 +4,7 @@
   tasks:
     - name: Imprimir información del sistema
       ansible.builtin.debug:
-        msg: "Sistema operativo: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+        msg: "Sistema operativo: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
     - name: Instalar utilitarios necesarios
       ansible.builtin.include_role:
         name: "tools"

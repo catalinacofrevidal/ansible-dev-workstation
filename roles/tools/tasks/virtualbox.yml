@@ -112,7 +112,7 @@
         dest: /etc/apt/sources.list.d/virtualbox.list
         content: >
           deb [arch={{ tools_vbox_dpkg_arch.stdout }} signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg]
-          https://download.virtualbox.org/virtualbox/debian {{ (ansible_facts['lsb']['codename'] | default(ansible_distribution_release)) }} contrib
+          https://download.virtualbox.org/virtualbox/debian {{ (ansible_facts['lsb']['codename'] | default(ansible_facts['distribution_release'])) }} contrib
         mode: "0644"
         owner: root
         group: root

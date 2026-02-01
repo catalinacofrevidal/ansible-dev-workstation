@@ -4,7 +4,7 @@
   ansible.builtin.dnf:
     name: "java-{{ tools_java_version }}-openjdk"
     state: present
-  when: ansible_facts.os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 - name: Instalar Java en Ubuntu
   become: true
@@ -12,7 +12,7 @@
     name: "openjdk-{{ tools_java_version }}-jdk"
     state: present
     update_cache: true
-  when: ansible_facts.os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: Verificar version actual de Maven
   ansible.builtin.command: "/usr/local/apache-maven-{{ tools_maven_version }}/bin/mvn -v"
