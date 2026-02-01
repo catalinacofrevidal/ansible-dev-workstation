@@ -14,15 +14,16 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
     - Go, Python
     - Maven, nvm
     - Vagrant, VirtualBox
-    - VSCode, Terminator
+    - VSCode, Cursor, Obsidian, Terminator
     - Utilidades
 
 ## Variables
 
-- **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.34.
-- **Versión de Java**: `tools_java_version`. Por defecto 21.
-- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.11.
-- **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.3.
+- **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.35.
+- **Versión de Java**: `tools_java_version`. Por defecto 25.
+- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.12.
+- **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.4.
+- **Versión de Obsidian**: `tools_obsidian_version`. Por defecto 1.11.5.
 - **Utilidades comunes**: `tools_common_utils`. Por defecto incluye:
   - jq
   - curl
@@ -40,6 +41,7 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
   - shutter
   - telnet
   - net-tools
+  - desktop-file-utils
 - **Utilidades por OS**:
   - **Fedora**: `tools_fedora_utils`. Por defecto incluye:
     - dnf-plugins-core
