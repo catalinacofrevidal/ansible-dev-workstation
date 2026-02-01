@@ -1,8 +1,9 @@
 ---
-tools_k8s_version: "1.34"
-tools_java_version: "21"
-tools_maven_version: "3.9.11"
-tools_nvm_version: "0.40.3"
+tools_k8s_version: "1.35"
+tools_java_version: "25"
+tools_maven_version: "3.9.12"
+tools_nvm_version: "0.40.4"
+tools_obsidian_version: "1.11.5"
 
 tools_common_utils:
   - jq
@@ -21,6 +22,7 @@ tools_common_utils:
   - shutter
   - telnet
   - net-tools
+  - desktop-file-utils
 
 tools_fedora_utils:
   - dnf-plugins-core
@@ -32,3 +34,6 @@ tools_ubuntu_utils:
 
 tools_fedora_pkgs: "{{ tools_common_utils + tools_fedora_utils }}"
 tools_ubuntu_pkgs: "{{ tools_common_utils + tools_ubuntu_utils }}"
+
+tools_pipx_home: "/home/{{ linux_username }}/.local/pipx"
+tools_pipx_bin_dir: "/home/{{ linux_username }}/.local/bin"

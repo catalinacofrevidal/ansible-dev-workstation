@@ -8,36 +8,15 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Obtener página de descargas de Cursor
-  ansible.builtin.uri:
-    url: https://cursor.com/download
-    return_content: true
-  register: tools_cursor_download_page
-
-- name: Definir patrón regex para búsqueda de URL
-  ansible.builtin.set_fact:
-    tools_cursor_pattern: "https://downloads\\.cursor\\.com/[^\"\\s]+-x86_64\\.AppImage"
-
-- name: Extraer URL de descarga para Linux AppImage (x64)
-  ansible.builtin.set_fact:
-    tools_cursor_download_url: >-
-      {{ tools_cursor_download_page.content |
-      regex_search(tools_cursor_pattern) }}
-  failed_when: tools_cursor_download_url is not defined or tools_cursor_download_url == ''
-
-- name: Extraer nombre del archivo desde la URL de descarga
-  ansible.builtin.set_fact:
-    tools_cursor_filename: "{{ tools_cursor_download_url.split('/')[-1] }}"
-  when: tools_cursor_download_url is defined
-
 - name: Descargar e Instalar Cursor
   become: true
   ansible.builtin.get_url:
-    url: "{{ tools_cursor_download_url }}"
-    dest: "/home/{{ linux_username }}/Applications/{{ tools_cursor_filename }}"
+    url: "https://api2.cursor.sh/updates/download/golden/linux-x64/cursor/2.0"
+    dest: "/home/{{ linux_username }}/Applications/Cursor-2.0.AppImage"
     mode: "0775"
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
+    timeout: 180
 
 - name: Agregar desktop entry para Cursor
   become: true
@@ -48,7 +27,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
   vars:
-    tools_cursor_appimage_filename: "{{ tools_cursor_filename }}"
+    tools_cursor_appimage_filename: "Cursor-2.0.AppImage"
 
 - name: Copiar icono de Cursor
   become: true
