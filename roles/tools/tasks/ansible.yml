@@ -1,7 +1,40 @@
 ---
-- name: Instalar ansible
-  become: true
-  ansible.builtin.pip:
-    name: ansible-dev-tools
-    state: present
-    executable: pip3
+- name: Instalar y configurar Ansible con pipx
+  vars:
+    tools_pipx_env:
+      PIPX_HOME: "{{ tools_pipx_home }}"
+      PIPX_BIN_DIR: "{{ tools_pipx_bin_dir }}"
+  block:
+    - name: Comprobar paquetes pipx instalados
+      become: true
+      ansible.builtin.command: pipx list
+      environment: "{{ tools_pipx_env }}"
+      register: tools_pipx_list
+      changed_when: false
+      failed_when: false
+
+    - name: Instalar paquetes ansible con pipx
+      become: true
+      ansible.builtin.command: pipx install {{ item.package }}
+      environment: "{{ tools_pipx_env }}"
+      args:
+        creates: "{{ item.creates }}"
+      when: item.package not in tools_pipx_list.stdout
+      loop:
+        - package: ansible-core
+          creates: "{{ tools_pipx_home }}/venvs/ansible-core"
+        - package: ansible-lint
+          creates: "{{ tools_pipx_home }}/venvs/ansible-lint"
+
+    - name: Ajustar propietario de instalación pipx
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ linux_username }}"
+        group: "{{ linux_username }}"
+        recurse: true
+      loop:
+        - "{{ tools_pipx_home }}"
+        - "{{ tools_pipx_bin_dir }}"
+      when: "'ansible-core' not in tools_pipx_list.stdout or 'ansible-lint' not in tools_pipx_list.stdout"
