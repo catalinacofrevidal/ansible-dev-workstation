@@ -1,6 +1,6 @@
 Vagrant.configure('2') do |config|
   config.vm.define 'fedora' do |fedora|
-    fedora.vm.box = 'bento/fedora-41'
+    fedora.vm.box = 'bento/fedora-42'
     fedora.vm.hostname = 'fedora'
     fedora.vm.network 'private_network', ip: '192.168.100.10'
     fedora.vm.provider 'virtualbox' do |vb|
@@ -22,7 +22,7 @@ Vagrant.configure('2') do |config|
   end
 
   config.vm.define 'ubuntu' do |ubuntu|
-    ubuntu.vm.box = 'bento/ubuntu-22.04'
+    ubuntu.vm.box = 'bento/ubuntu-24.04'
     ubuntu.vm.hostname = 'ubuntu'
     ubuntu.vm.network 'private_network', ip: '192.168.100.20'
     ubuntu.vm.provider 'virtualbox' do |vb|
