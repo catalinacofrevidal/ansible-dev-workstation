@@ -1,11 +1,4 @@
 ---
-- name: Instalar paquete pip requests
-  become: true
-  ansible.builtin.pip:
-    name: requests
-    state: present
-    executable: pip3
-
 - name: Crear directorio de plugins
   become: true
   ansible.builtin.file:
