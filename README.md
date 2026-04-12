@@ -21,9 +21,8 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
 
 - **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.35.
 - **Versión de Java**: `tools_java_version`. Por defecto 25.
-- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.12.
+- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.14.
 - **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.4.
-- **Versión de Obsidian**: `tools_obsidian_version`. Por defecto 1.11.5.
 - **Utilidades comunes**: `tools_common_utils`. Por defecto incluye:
   - jq
   - curl
