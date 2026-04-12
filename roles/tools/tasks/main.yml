@@ -35,5 +35,5 @@
 - name: Instalar Cursor
   ansible.builtin.include_tasks: cursor.yml
 
-- name: Instalar Obsidian
-  ansible.builtin.include_tasks: obsidian.yml
+    #- name: Instalar Obsidian
+    #  ansible.builtin.include_tasks: obsidian.yml

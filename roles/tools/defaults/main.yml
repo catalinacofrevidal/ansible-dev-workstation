@@ -1,7 +1,7 @@
 ---
 tools_k8s_version: "1.35"
 tools_java_version: "25"
-tools_maven_version: "3.9.12"
+tools_maven_version: "3.9.14"
 tools_nvm_version: "0.40.4"
 tools_obsidian_version: "1.11.5"
 
