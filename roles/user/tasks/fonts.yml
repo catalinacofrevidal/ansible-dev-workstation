@@ -1,4 +1,42 @@
 ---
+- name: Instalar fuentes Microsoft Core (Ubuntu)
+  when: ansible_facts['os_family'] == 'Debian'
+  block:
+    - name: Aceptar EULA de fuentes Microsoft
+      become: true
+      ansible.builtin.shell:
+        cmd: set -o pipefail && echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | debconf-set-selections
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Instalar ttf-mscorefonts-installer
+      become: true
+      ansible.builtin.apt:
+        name: ttf-mscorefonts-installer
+        state: present
+        update_cache: true
+
+- name: Instalar fuentes Microsoft Core (Fedora)
+  when: ansible_facts['os_family'] == 'RedHat'
+  block:
+    - name: Instalar dependencias para msttcore-fonts
+      become: true
+      ansible.builtin.dnf:
+        name:
+          - curl
+          - cabextract
+          - xorg-x11-font-utils
+          - fontconfig
+        state: present
+
+    - name: Instalar msttcore-fonts-installer desde SourceForge
+      become: true
+      ansible.builtin.dnf:
+        name: https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm
+        state: present
+        disable_gpg_check: true
+
 - name: Crear directorio de fuentes
   become: true
   ansible.builtin.file:
@@ -62,6 +100,7 @@
         path: /home/{{ linux_username }}/.fonts/OTF/
         state: absent
 
-    - name: Actualizar cache de fuentes
-      ansible.builtin.command: fc-cache -f -v
-      changed_when: false
+- name: Actualizar cache de fuentes del sistema
+  become: true
+  ansible.builtin.command: fc-cache -f -v
+  changed_when: false
