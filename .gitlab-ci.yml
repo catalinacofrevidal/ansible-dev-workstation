@@ -11,7 +11,7 @@ workflow:
 
 ansible-lint:
   stage: sast
-  image: registry.gitlab.com/catalinacofrevidal/ansible-local/dhi.io/python:3-debian13-dev
+  image: registry.gitlab.com/catalinacofrevidal/ansible-dev-workstation/dhi.io/python:3-debian13-dev
   script:
     - pip install ansible ansible-lint
     - ansible-lint
