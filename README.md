@@ -12,7 +12,7 @@
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/commits/main"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
 </p>
 
-Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora workstations oriented towards development.
+Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora workstations for development.
 
 <hr>
 
