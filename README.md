@@ -1,29 +1,45 @@
-# Ansible Local
+<div align="center">
 
-Colección de roles para configuración base de equipos Ubuntu o Fedora para desarrollo y/o trabajo.
+<h1 align="center">
+  Ansible Dev Workstation
+</h1>
+
+<hr>
+
+<p>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.md?ref_type=heads"><img alt=Readme in English src=https://img.shields.io/badge/readme-english-blue?style=for-the-badge></a>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.es.md?ref_type=heads"><img alt=Readme in Spanish src=https://img.shields.io/badge/readme-spanish-blue?style=for-the-badge></a><br>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/commits/main"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
+</p>
+
+Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora workstations oriented towards development.
+
+<hr>
+
+</div>
 
 ## Roles
 
 - **roles/user**
-  - Creación y configuración de usuario.
-  - Instalación y configuración de Zsh con Oh My Zsh, powerlevel10k y plugins.
+  - User creation and configuration.
+  - Installation and configuration of Zsh with Oh My Zsh, powerlevel10k and plugins.
 - **roles/tools**
-  - Instalación y configuración de herramientas:
+  - Installation and configuration of tools:
     - Ansible
     - Docker, Kubectl
     - Go, Python
     - Maven, nvm
     - Vagrant, VirtualBox
-    - VSCode, Cursor, Obsidian, Terminator
-    - Utilidades
+    - VSCode, Cursor, Terminator
+    - Utilities
 
 ## Variables
 
-- **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.35.
-- **Versión de Java**: `tools_java_version`. Por defecto 25.
-- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.14.
-- **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.4.
-- **Utilidades comunes**: `tools_common_utils`. Por defecto incluye:
+- **Kubernetes Version**: `tools_k8s_version`. Default 1.35.
+- **Java Version**: `tools_java_version`. Default 25.
+- **Maven Version**: `tools_maven_version`. Default 3.9.14.
+- **nvm Version**: `tools_nvm_version`. Default 0.40.4.
+- **Common Utilities**: `tools_common_utils`. By default includes:
   - jq
   - curl
   - git
@@ -41,30 +57,30 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
   - telnet
   - net-tools
   - desktop-file-utils
-- **Utilidades por OS**:
-  - **Fedora**: `tools_fedora_utils`. Por defecto incluye:
+- **OS-specific Utilities**:
+  - **Fedora**: `tools_fedora_utils`. By default includes:
     - dnf-plugins-core
-  - **Ubuntu**: `tools_ubuntu_utils`. Por defecto incluye:
+  - **Ubuntu**: `tools_ubuntu_utils`. By default includes:
     - apt-transport-https
     - ca-certificates
     - gnupg
-- Otras variables en archivo `secrets.yml`.
+- Other variables in the `secrets.yml` file.
 
 ## Secrets
 
-- Template de secretos: `secrets-base.yml`.
-- Usar **Ansible Vault** para cifrar `secrets.yml`.
-- Sera requerido un GitHub Token, generar en: [Personal Access Token - GitHub](https://github.com/settings/personal-access-tokens)
+- Secrets template: `secrets-base.yml`.
+- Use **Ansible Vault** to encrypt `secrets.yml`.
+- A GitHub Token will be required, generate at: [Personal Access Token - GitHub](https://github.com/settings/personal-access-tokens)
 
   ```bash
   cp secrets-base.yml secrets.yml
-  ## Modificar secrets.yml con valores reales
+  ## Modify secrets.yml with real values
   ansible-vault encrypt secrets.yml
   ```
 
-## Uso
+## Usage
 
-- Ejecutar el playbook:
+- Run the playbook:
 
   ```bash
   ansible-playbook -c local local-install.yml --extra-vars="@secrets.yml" --ask-vault-pass --ask-become-pass
@@ -72,7 +88,7 @@ Colección de roles para configuración base de equipos Ubuntu o Fedora para des
 
 ## Testing
 
-- Para pruebas:
+- For testing:
 
   ```bash
   vagrant up --provision
