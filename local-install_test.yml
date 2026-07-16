@@ -1,0 +1,17 @@
+---
+- name: Instalación local en Ubuntu y Fedora
+  hosts: vagrant
+  tasks:
+    - name: Imprimir información del sistema
+      ansible.builtin.debug:
+        msg: "Sistema operativo: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+    - name: Instalar utilitarios necesarios
+      ansible.builtin.include_role:
+        name: "tools"
+        tasks_from: "utils.yml"
+    - name: Configurar usuario y shell zsh
+      ansible.builtin.include_role:
+        name: "user"
+    - name: Instalar herramientas
+      ansible.builtin.include_role:
+        name: "tools"

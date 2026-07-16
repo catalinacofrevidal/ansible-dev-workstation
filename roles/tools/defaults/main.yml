@@ -1,9 +1,9 @@
 ---
-tools_k8s_version: "1.35"
+tools_k8s_version: "1.36"
 tools_java_version: "25"
-tools_maven_version: "3.9.14"
-tools_nvm_version: "0.40.4"
-tools_obsidian_version: "1.11.5"
+tools_maven_version: "3.9.16"
+tools_nvm_version: "0.40.6"
+# tools_obsidian_version: "1.11.5"
 
 tools_common_utils:
   - jq
@@ -18,11 +18,11 @@ tools_common_utils:
   - make
   - vim
   - terminator
-  - wkhtmltopdf
   - shutter
   - telnet
   - net-tools
   - desktop-file-utils
+  - traceroute
 
 tools_fedora_utils:
   - dnf-plugins-core

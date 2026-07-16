@@ -9,7 +9,8 @@
 <p>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.md?ref_type=heads"><img alt=Readme in English src=https://img.shields.io/badge/readme-english-blue?style=for-the-badge></a>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.es.md?ref_type=heads"><img alt=Readme in Spanish src=https://img.shields.io/badge/readme-spanish-blue?style=for-the-badge></a><br>
-  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/commits/main"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/pipelines"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/tags"><img alt="Latest Tag" src="https://img.shields.io/gitlab/v/tag/catalinacofrevidal%2Fansible-dev-workstation?sort=semver&style=for-the-badge&logo=semver"></a>
 </p>
 
 Colección de roles Ansible para bootstrap y configuración de workstations Ubuntu o Fedora orientadas a desarrollo.
@@ -30,15 +31,15 @@ Colección de roles Ansible para bootstrap y configuración de workstations Ubun
     - Go, Python
     - Maven, nvm
     - Vagrant, VirtualBox
-    - VSCode, Cursor, Terminator
+    - VSCode, Terminator
     - Utilidades
 
 ## Variables
 
-- **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.35.
+- **Versión de Kubernetes**: `tools_k8s_version`. Por defecto 1.36.
 - **Versión de Java**: `tools_java_version`. Por defecto 25.
-- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.14.
-- **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.4.
+- **Versión de Maven**: `tools_maven_version`. Por defecto 3.9.16.
+- **Versión de nvm**: `tools_nvm_version`. Por defecto 0.40.6.
 - **Utilidades comunes**: `tools_common_utils`. Por defecto incluye:
   - jq
   - curl
@@ -52,7 +53,6 @@ Colección de roles Ansible para bootstrap y configuración de workstations Ubun
   - make
   - vim
   - terminator
-  - wkhtmltopdf
   - shutter
   - telnet
   - net-tools
