@@ -30,12 +30,22 @@
           - fontconfig
         state: present
 
-    - name: Instalar msttcore-fonts-installer desde SourceForge
+    - name: Descargar RPM msttcore-fonts-installer desde SourceForge
       become: true
-      ansible.builtin.dnf:
-        name: https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm
-        state: present
-        disable_gpg_check: true
+      ansible.builtin.get_url:
+        url: https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm
+        dest: /tmp/msttcore-fonts-installer.rpm
+        mode: "0644"
+        owner: root
+        group: root
+
+    - name: Instalar msttcore-fonts-installer (no digest)
+      become: true
+      ansible.builtin.command:
+        cmd: rpm -i --nodigest /tmp/msttcore-fonts-installer.rpm
+      args:
+        creates: /usr/share/fonts/msttcore
+      # noqa command-instead-of-module
 
 - name: Crear directorio de fuentes
   become: true

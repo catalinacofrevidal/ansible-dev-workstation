@@ -9,7 +9,8 @@
 <p>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.md?ref_type=heads"><img alt=Readme in English src=https://img.shields.io/badge/readme-english-blue?style=for-the-badge></a>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.es.md?ref_type=heads"><img alt=Readme in Spanish src=https://img.shields.io/badge/readme-spanish-blue?style=for-the-badge></a><br>
-  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/commits/main"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/pipelines"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
+  <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/tags"><img alt="Latest Tag" src="https://img.shields.io/gitlab/v/tag/catalinacofrevidal%2Fansible-dev-workstation?sort=semver&style=for-the-badge&logo=semver"></a>
 </p>
 
 Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora workstations for development.
@@ -30,15 +31,15 @@ Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora w
     - Go, Python
     - Maven, nvm
     - Vagrant, VirtualBox
-    - VSCode, Cursor, Terminator
+    - VSCode, Terminator
     - Utilities
 
 ## Variables
 
-- **Kubernetes Version**: `tools_k8s_version`. Default 1.35.
+- **Kubernetes Version**: `tools_k8s_version`. Default 1.36.
 - **Java Version**: `tools_java_version`. Default 25.
-- **Maven Version**: `tools_maven_version`. Default 3.9.14.
-- **nvm Version**: `tools_nvm_version`. Default 0.40.4.
+- **Maven Version**: `tools_maven_version`. Default 3.9.16.
+- **nvm Version**: `tools_nvm_version`. Default 0.40.6.
 - **Common Utilities**: `tools_common_utils`. By default includes:
   - jq
   - curl
@@ -52,7 +53,6 @@ Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora w
   - make
   - vim
   - terminator
-  - wkhtmltopdf
   - shutter
   - telnet
   - net-tools
