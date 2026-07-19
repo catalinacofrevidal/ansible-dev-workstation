@@ -85,6 +85,15 @@
         name: kubectl
         state: present
 
+- name: Get kubectl version
+  ansible.builtin.command: kubectl version --client
+  register: tools_kubectl_version_installed
+  changed_when: false
+
+- name: Display kubectl version
+  ansible.builtin.debug:
+    msg: "{{ tools_kubectl_version_installed.stdout }}"
+
 - name: Verificar si minikube ya está instalado
   ansible.builtin.stat:
     path: /usr/local/bin/minikube
@@ -117,3 +126,12 @@
     path: /tmp/minikube-linux-amd64
     state: absent
   when: not tools_minikube_check.stat.exists
+
+- name: Get minikube version
+  ansible.builtin.command: minikube version
+  register: tools_minikube_version_installed
+  changed_when: false
+
+- name: Display minikube version
+  ansible.builtin.debug:
+    msg: "{{ tools_minikube_version_installed.stdout }}"

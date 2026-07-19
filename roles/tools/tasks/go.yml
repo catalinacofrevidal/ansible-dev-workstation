@@ -1,63 +1,63 @@
 ---
-- name: Obtener JSON con ultimas versiones de Go
+- name: Get latest version of Go
   ansible.builtin.uri:
     url: https://go.dev/dl/?mode=json
     return_content: true
   register: tools_go_json
 
-- name: Registrar ultima version de Go
+- name: Set latest version of Go
   ansible.builtin.set_fact:
     tools_go_latest_version: "{{ (tools_go_json.content | from_json)[0].version | replace('go', '') }}"
 
-- name: Verificar version actual de Go
+- name: Check current version of Go
   ansible.builtin.command: /usr/local/go/bin/go version
   register: tools_go_current_check
   ignore_errors: true
   changed_when: false
 
-- name: Guardar version actual de Go
+- name: Set current version of Go
   ansible.builtin.set_fact:
     tools_go_current_version: "{{ tools_go_current_check.stdout | regex_search('go[0-9]+\\.[0-9]+(\\.[0-9]+)?') | replace('go', '') }}"
   when: tools_go_current_check.rc == 0
 
-- name: Comparar versiones de Go
+- name: Compare Go versions
   ansible.builtin.set_fact:
     tools_go_needs_update: "{{ (tools_go_current_version is not defined) or (tools_go_current_version is version(tools_go_latest_version, '<')) }}"
   when: tools_go_latest_version is defined
 
-- name: Instalar Go si es necesario
+- name: Install Go if necessary
   when: tools_go_needs_update | bool
   block:
-    - name: Descargar Go
+    - name: Download Go
       ansible.builtin.get_url:
         url: https://go.dev/dl/go{{ tools_go_latest_version }}.linux-amd64.tar.gz
         dest: /tmp/go{{ tools_go_latest_version }}.linux-amd64.tar.gz
         mode: "0644"
 
-    - name: Eliminar instalación anterior de Go
+    - name: Remove previous Go installation
       become: true
       ansible.builtin.file:
         path: /usr/local/go
         state: absent
 
-    - name: Descomprimir Go
+    - name: Extract Go
       become: true
       ansible.builtin.unarchive:
         src: /tmp/go{{ tools_go_latest_version }}.linux-amd64.tar.gz
         dest: /usr/local
         remote_src: true
 
-    - name: Eliminar archivo descargado
+    - name: Delete downloaded file
       become: true
       ansible.builtin.file:
         path: /tmp/go{{ tools_go_latest_version }}.linux-amd64.tar.gz
         state: absent
 
-- name: Verificar que Go está instalado
+- name: Check if Go is installed
   ansible.builtin.command: /usr/local/go/bin/go version
   register: tools_go_version_installed
   changed_when: false
 
-- name: Mostrar la versión de Go
+- name: Display Go version
   ansible.builtin.debug:
     msg: "{{ tools_go_version_installed.stdout }}"

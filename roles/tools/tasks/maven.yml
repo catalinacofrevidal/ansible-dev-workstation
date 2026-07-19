@@ -1,12 +1,12 @@
 ---
-- name: Instalar Java en Fedora
+- name: Install Java in Fedora
   become: true
   ansible.builtin.dnf:
     name: "java-{{ tools_java_version }}-openjdk"
     state: present
   when: ansible_facts['os_family'] == "RedHat"
 
-- name: Instalar Java en Ubuntu
+- name: Install Java in Ubuntu
   become: true
   ansible.builtin.apt:
     name: "openjdk-{{ tools_java_version }}-jdk"
@@ -14,57 +14,57 @@
     update_cache: true
   when: ansible_facts['os_family'] == "Debian"
 
-- name: Verificar version actual de Maven
+- name: Verify current Maven version
   ansible.builtin.command: "/usr/local/apache-maven-{{ tools_maven_version }}/bin/mvn -v"
   register: tools_maven_current_check
   ignore_errors: true
   changed_when: false
 
-- name: Guardar version actual de Maven
+- name: Set current Maven version fact
   ansible.builtin.set_fact:
     tools_maven_current_version: "{{ tools_maven_current_check.stdout_lines[0].split()[2] }}"
   when: tools_maven_current_check.rc == 0
 
-- name: Comparar versiones de Maven
+- name: Compare current Maven version with desired version
   ansible.builtin.set_fact:
     tools_maven_needs_update: "{{ (tools_maven_current_version is not defined) or (tools_maven_current_version is version(tools_maven_version, '<')) }}"
   when: tools_maven_version is defined
 
-- name: Instalar Maven si es necesario
+- name: Install or update Maven if needed
   when: tools_maven_needs_update | bool
   block:
-    - name: Descargar Maven
+    - name: Download Maven
       become: true
       ansible.builtin.get_url:
         url: "https://dlcdn.apache.org/maven/maven-3/{{ tools_maven_version }}/binaries/apache-maven-{{ tools_maven_version }}-bin.tar.gz"
         dest: "/tmp/apache-maven-{{ tools_maven_version }}-bin.tar.gz"
         mode: "0644"
 
-    - name: Eliminar instalación anterior de Maven
+    - name: Delete previous Maven installation
       become: true
       ansible.builtin.file:
         path: "/usr/local/apache-maven-{{ tools_maven_version }}"
         state: absent
 
-    - name: Extraer Maven
+    - name: Extract Maven
       become: true
       ansible.builtin.unarchive:
         src: "/tmp/apache-maven-{{ tools_maven_version }}-bin.tar.gz"
         dest: "/usr/local/"
         remote_src: true
 
-- name: Crear enlace simbólico de Maven
+- name: Create symbolic link for Maven
   become: true
   ansible.builtin.file:
     src: "/usr/local/apache-maven-{{ tools_maven_version }}"
     dest: "/usr/local/apache-maven"
     state: link
 
-- name: Verificar que Maven está instalado
+- name: Verify that Maven is installed
   ansible.builtin.command: "/usr/local/apache-maven/bin/mvn -v"
   register: tools_maven_version_installed
   changed_when: false
 
-- name: Mostrar la versión de Maven
+- name: Display Maven version
   ansible.builtin.debug:
     msg: "{{ tools_maven_version_installed.stdout }}"

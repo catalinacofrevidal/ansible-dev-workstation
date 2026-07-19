@@ -1,14 +1,14 @@
 ---
-- name: Instalar Visual Studio Code en Fedora
+- name: Install Visual Studio Code in Fedora
   when: ansible_facts['os_family'] == "RedHat"
   block:
-    - name: Importar GPG key de Microsoft
+    - name: Import Microsoft GPG key
       become: true
       ansible.builtin.rpm_key:
         state: present
         key: https://packages.microsoft.com/keys/microsoft.asc
 
-    - name: Agregar repositorio de Visual Studio Code
+    - name: Add Visual Studio Code repository
       become: true
       ansible.builtin.yum_repository:
         name: vscode
@@ -18,33 +18,33 @@
         gpgkey: https://packages.microsoft.com/keys/microsoft.asc
         enabled: true
 
-    - name: Actualizar cache de repositorios
+    - name: Update repository cache
       become: true
       ansible.builtin.dnf:
         update_cache: true
 
-    - name: Instalar Visual Studio Code
+    - name: Install Visual Studio Code
       become: true
       ansible.builtin.dnf:
         name: code
         state: present
 
-- name: Instalar Visual Studio Code en Ubuntu
+- name: Install Visual Studio Code in Ubuntu
   when: ansible_facts['os_family'] == "Debian"
   block:
-    - name: Crear directorio de keyrings
+    - name: Create keyrings directory
       become: true
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: "0755"
 
-    - name: Verificar si GPG key de Microsoft ya está importada
+    - name: Verify if Microsoft GPG key is already imported
       ansible.builtin.stat:
         path: /etc/apt/keyrings/microsoft.gpg
       register: tools_vscode_gpg_key_check
 
-    - name: Descargar GPG key de Microsoft
+    - name: Download Microsoft GPG key
       become: true
       ansible.builtin.get_url:
         url: https://packages.microsoft.com/keys/microsoft.asc
@@ -54,7 +54,7 @@
         group: root
       when: not tools_vscode_gpg_key_check.stat.exists
 
-    - name: Importar GPG key de Microsoft
+    - name: Import Microsoft GPG key
       become: true
       ansible.builtin.command: >
         gpg --dearmor -o /etc/apt/keyrings/microsoft.gpg /tmp/microsoft.gpg
@@ -62,14 +62,14 @@
         creates: /etc/apt/keyrings/microsoft.gpg
       when: not tools_vscode_gpg_key_check.stat.exists
 
-    - name: Eliminar archivo temporal de GPG key
+    - name: Delete temporary GPG key file
       become: true
       ansible.builtin.file:
         path: /tmp/microsoft.gpg
         state: absent
       when: not tools_vscode_gpg_key_check.stat.exists
 
-    - name: Crear archivo de fuentes de VSCode
+    - name: Create VSCode sources file
       become: true
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/vscode.sources
@@ -84,13 +84,19 @@
         owner: root
         group: root
 
-    - name: Actualizar cache de repositorios
+    - name: Update repository cache
       become: true
       ansible.builtin.apt:
         update_cache: true
 
-    - name: Instalar Visual Studio Code
+    - name: Install Visual Studio Code
       become: true
       ansible.builtin.apt:
         name: code
         state: present
+
+- name: Get Visual Studio Code version
+  ansible.builtin.command: code --version
+  register: tools_vscode_version_installed
+  changed_when: false
+  failed_when: false

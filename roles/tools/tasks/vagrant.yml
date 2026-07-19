@@ -1,8 +1,8 @@
 ---
-- name: Instalar Vagrant en Fedora
+- name: Install Vagrant in Fedora
   when: ansible_facts['os_family'] == "RedHat"
   block:
-    - name: Agregar repositorio de HashiCorp
+    - name: Add HashiCorp repository
       become: true
       ansible.builtin.yum_repository:
         name: hashicorp
@@ -12,33 +12,33 @@
         gpgkey: https://rpm.releases.hashicorp.com/gpg
         enabled: true
 
-    - name: Actualizar cache de repositorios
+    - name: Update repository cache
       become: true
       ansible.builtin.dnf:
         update_cache: true
 
-    - name: Instalar Vagrant
+    - name: Install Vagrant
       become: true
       ansible.builtin.dnf:
         name: vagrant
         state: present
 
-- name: Instalar Vagrant en Debian/Ubuntu
+- name: Install Vagrant in Debian/Ubuntu
   when: ansible_facts['os_family'] == "Debian"
   block:
-    - name: Crear directorio de keyrings
+    - name: Create keyrings directory
       become: true
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: "0755"
 
-    - name: Verificar si GPG key de HashiCorp ya está importada
+    - name: Verify if HashiCorp GPG key is already imported
       ansible.builtin.stat:
         path: /usr/share/keyrings/hashicorp-archive-keyring.gpg
       register: tools_hashicorp_gpg_key_check
 
-    - name: Descargar clave GPG de HashiCorp
+    - name: Download HashiCorp GPG key
       become: true
       ansible.builtin.get_url:
         url: https://apt.releases.hashicorp.com/gpg
@@ -48,7 +48,7 @@
         group: root
       when: not tools_hashicorp_gpg_key_check.stat.exists
 
-    - name: Importar GPG key de HashiCorp
+    - name: Import HashiCorp GPG key
       become: true
       ansible.builtin.command:
         cmd: gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg /tmp/hashicorp.gpg
@@ -56,20 +56,20 @@
         creates: /usr/share/keyrings/hashicorp-archive-keyring.gpg
       when: not tools_hashicorp_gpg_key_check.stat.exists
 
-    - name: Eliminar archivo temporal de clave
+    - name: Delete temporary key file
       become: true
       ansible.builtin.file:
         path: /tmp/hashicorp.gpg
         state: absent
       when: not tools_hashicorp_gpg_key_check.stat.exists
 
-    - name: Obtener arquitectura para repositorio HashiCorp
+    - name: Get architecture for HashiCorp repository
       become: true
       ansible.builtin.command: dpkg --print-architecture
       register: tools_hashicorp_dpkg_arch
       changed_when: false
 
-    - name: Agregar repositorio de HashiCorp
+    - name: Add HashiCorp repository
       become: true
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/hashicorp.list
@@ -80,13 +80,19 @@
         owner: root
         group: root
 
-    - name: Actualizar cache de repositorios
+    - name: Update repository cache
       become: true
       ansible.builtin.apt:
         update_cache: true
 
-    - name: Instalar Vagrant
+    - name: Install Vagrant
       become: true
       ansible.builtin.apt:
         name: vagrant
         state: present
+
+- name: Get Vagrant version
+  ansible.builtin.command: vagrant --version
+  register: tools_vagrant_version_installed
+  changed_when: false
+  failed_when: false

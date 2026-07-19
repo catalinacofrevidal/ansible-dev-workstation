@@ -1,8 +1,8 @@
 ---
-- name: Instalar fuentes Microsoft Core (Ubuntu)
+- name: Install Microsoft Core fonts (Ubuntu)
   when: ansible_facts['os_family'] == 'Debian'
   block:
-    - name: Aceptar EULA de fuentes Microsoft
+    - name: Accept Microsoft Core fonts EULA
       become: true
       ansible.builtin.shell:
         cmd: set -o pipefail && echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | debconf-set-selections
@@ -10,17 +10,17 @@
         executable: /bin/bash
       changed_when: false
 
-    - name: Instalar ttf-mscorefonts-installer
+    - name: Install ttf-mscorefonts-installer
       become: true
       ansible.builtin.apt:
         name: ttf-mscorefonts-installer
         state: present
         update_cache: true
 
-- name: Instalar fuentes Microsoft Core (Fedora)
+- name: Install Microsoft Core fonts (Fedora)
   when: ansible_facts['os_family'] == 'RedHat'
   block:
-    - name: Instalar dependencias para msttcore-fonts
+    - name: Install dependencies for msttcore-fonts
       become: true
       ansible.builtin.dnf:
         name:
@@ -30,7 +30,7 @@
           - fontconfig
         state: present
 
-    - name: Descargar RPM msttcore-fonts-installer desde SourceForge
+    - name: Download RPM msttcore-fonts-installer from SourceForge
       become: true
       ansible.builtin.get_url:
         url: https://downloads.sourceforge.net/project/mscorefonts2/rpms/msttcore-fonts-installer-2.6-1.noarch.rpm
@@ -39,7 +39,7 @@
         owner: root
         group: root
 
-    - name: Instalar msttcore-fonts-installer (no digest)
+    - name: Install msttcore-fonts-installer (no digest)
       become: true
       ansible.builtin.command:
         cmd: rpm -i --nodigest /tmp/msttcore-fonts-installer.rpm
@@ -47,7 +47,7 @@
         creates: /usr/share/fonts/msttcore
       # noqa command-instead-of-module
 
-- name: Crear directorio de fuentes
+- name: Create fonts directory
   become: true
   ansible.builtin.file:
     path: /home/{{ linux_username }}/.fonts
@@ -56,16 +56,16 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Comprobar si Source Code Pro ya está instalada
+- name: Check if Source Code Pro is already installed
   become: true
   ansible.builtin.stat:
     path: "/home/{{ linux_username }}/.fonts/SourceCodePro-Regular.otf"
   register: user_fonts_source_code_pro
 
-- name: Instalar Adobe Source Code Pro
+- name: Install Adobe Source Code Pro
   when: not user_fonts_source_code_pro.stat.exists
   block:
-    - name: Descargar Adobe Source Code Pro
+    - name: Download Adobe Source Code Pro
       become: true
       ansible.builtin.get_url:
         url: https://github.com/adobe-fonts/source-code-pro/releases/download/2.042R-u%2F1.062R-i%2F1.026R-vf/OTF-source-code-pro-2.042R-u_1.062R-i.zip
@@ -74,7 +74,7 @@
         owner: root
         group: root
 
-    - name: Descomprimir Adobe Source Code Pro
+    - name: Extract Adobe Source Code Pro
       become: true
       ansible.builtin.unarchive:
         src: /tmp/source-code-pro.zip
@@ -84,13 +84,13 @@
         owner: "{{ linux_username }}"
         group: "{{ linux_username }}"
 
-    - name: Mover fuentes a directorio de fuentes
+    - name: Move fonts to fonts directory
       become: true
       ansible.builtin.shell:
         cmd: "mv /home/{{ linux_username }}/.fonts/OTF/*.otf /home/{{ linux_username }}/.fonts/"
       changed_when: false
 
-    - name: Ajustar permisos de directorio de fuentes
+    - name: Adjust permissions of fonts directory
       become: true
       ansible.builtin.file:
         path: /home/{{ linux_username }}/.fonts
@@ -98,19 +98,19 @@
         owner: "{{ linux_username }}"
         group: "{{ linux_username }}"
 
-    - name: Eliminar archivo descargado
+    - name: Delete downloaded file
       become: true
       ansible.builtin.file:
         path: /tmp/source-code-pro.zip
         state: absent
 
-    - name: Eliminar directorio de fuentes temporales
+    - name: Delete temporary fonts directory
       become: true
       ansible.builtin.file:
         path: /home/{{ linux_username }}/.fonts/OTF/
         state: absent
 
-- name: Actualizar cache de fuentes del sistema
+- name: Update system fonts cache
   become: true
   ansible.builtin.command: fc-cache -f -v
   changed_when: false

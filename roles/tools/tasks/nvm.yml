@@ -22,3 +22,12 @@
     path: "/tmp/nvm-install.sh"
     state: absent
   when: not tools_nvm_installed.stat.exists
+
+- name: Verify nvm installation
+  ansible.builtin.command: bash -c "source {{ ansible_facts['env']['HOME'] }}/.nvm/nvm.sh && nvm --version"
+  register: tools_nvm_version_installed
+  changed_when: false
+
+- name: Display nvm version
+  ansible.builtin.debug:
+    msg: "{{ tools_nvm_version_installed.stdout }}"
