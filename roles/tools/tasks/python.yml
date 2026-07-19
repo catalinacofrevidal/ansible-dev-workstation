@@ -1,8 +1,8 @@
 ---
-- name: Python en Fedora
+- name: Python in RedHat
   when: ansible_facts['os_family'] == "RedHat"
   block:
-    - name: Instalar/Actualizar Python, pip y pipx
+    - name: Install and/or update Python, pip and pipx
       become: true
       ansible.builtin.dnf:
         name: "{{ item }}"
@@ -13,10 +13,10 @@
         - python3-requests
         - pipx
 
-- name: Python en Debian
+- name: Python in Debian
   when: ansible_facts['os_family'] == "Debian"
   block:
-    - name: Instalar/Actualizar Python, pip y pipx
+    - name: Install and/or update Python, pip and pipx
       become: true
       ansible.builtin.apt:
         name: "{{ item }}"
@@ -26,3 +26,15 @@
         - python3-pip
         - python3-requests
         - pipx
+
+- name: Get Python version
+  ansible.builtin.command: python3 --version
+  register: tools_python_version_installed
+  changed_when: false
+  failed_when: false
+
+- name: Get pip version
+  ansible.builtin.command: python3 -m pip --version
+  register: tools_pip_version_installed
+  changed_when: false
+  failed_when: false

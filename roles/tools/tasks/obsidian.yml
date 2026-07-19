@@ -1,5 +1,5 @@
 ---
-- name: Crear directorio de Aplicaciones
+- name: Create Applications directory
   become: true
   ansible.builtin.file:
     path: "/home/{{ linux_username }}/Applications"
@@ -8,7 +8,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Descargar e Instalar Obsidian
+- name: Download and install Obsidian
   become: true
   ansible.builtin.get_url:
     url: "https://github.com/obsidianmd/obsidian-releases/releases/download/v{{ tools_obsidian_version }}/Obsidian-{{ tools_obsidian_version }}.AppImage"
@@ -18,7 +18,7 @@
     group: "{{ linux_username }}"
     timeout: 180
 
-- name: Agregar desktop entry para Obsidian
+- name: Add Obsidian to desktop applications
   become: true
   ansible.builtin.template:
     src: obsidian.desktop.j2
@@ -29,7 +29,7 @@
   vars:
     tools_obsidian_appimage_filename: "Obsidian-{{ tools_obsidian_version }}.AppImage"
 
-- name: Copiar icono de Obsidian
+- name: Copy Obsidian icon to Applications directory
   become: true
   ansible.builtin.copy:
     src: obsidian.png
@@ -38,7 +38,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Actualizar base de datos de aplicaciones desktop
+- name: Update desktop database
   become: true
   ansible.builtin.command: update-desktop-database /usr/share/applications
   changed_when: false

@@ -1,8 +1,8 @@
 ---
-- name: Instalar Docker en Fedora
+- name: Install Docker on RedHat-based systems
   when: ansible_facts['os_family'] == "RedHat"
   block:
-    - name: Desinstalar versiones antiguas de docker
+    - name: Uninstall old versions of Docker
       become: true
       ansible.builtin.dnf:
         name: "{{ item }}"
@@ -18,7 +18,7 @@
         - docker-engine-selinux
         - docker-engine
 
-    - name: Agregar repositorio de Docker
+    - name: Add Docker repository
       become: true
       ansible.builtin.yum_repository:
         name: docker-ce
@@ -28,12 +28,12 @@
         gpgkey: https://download.docker.com/linux/fedora/gpg
         enabled: true
 
-    - name: Actualizar cache de repositorios
+    - name: Update repository cache
       become: true
       ansible.builtin.dnf:
         update_cache: true
 
-    - name: Instalar Docker Engine
+    - name: Install Docker Engine
       become: true
       ansible.builtin.dnf:
         name: "{{ item }}"
@@ -45,10 +45,10 @@
         - docker-buildx-plugin
         - docker-compose-plugin
 
-- name: Instalar Docker en Ubuntu
+- name: Install Docker on Debian-based systems
   when: ansible_facts['os_family'] == "Debian"
   block:
-    - name: Desinstalar versiones antiguas de docker
+    - name: Uninstall old versions of Docker
       become: true
       ansible.builtin.apt:
         name: "{{ item }}"
@@ -62,19 +62,19 @@
         - containerd
         - runc
 
-    - name: Crear directorio de keyrings
+    - name: Create /etc/apt/keyrings directory
       become: true
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: "0755"
 
-    - name: Verificar si GPG key de Docker ya está importada
+    - name: Check if Docker GPG key exists
       ansible.builtin.stat:
         path: /etc/apt/keyrings/docker.asc
       register: tools_docker_gpg_key_check
 
-    - name: Descargar GPG key de Docker
+    - name: Download Docker GPG key
       become: true
       ansible.builtin.get_url:
         url: https://download.docker.com/linux/ubuntu/gpg
@@ -84,13 +84,13 @@
         group: root
       when: not tools_docker_gpg_key_check.stat.exists
 
-    - name: Obtener arquitectura para repositorio Docker
+    - name: Get architecture for Docker repository
       become: true
       ansible.builtin.command: dpkg --print-architecture
       register: tools_docker_dpkg_arch
       changed_when: false
 
-    - name: Agregar repositorio de Docker
+    - name: Add Docker repository
       become: true
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/docker.list
@@ -101,12 +101,12 @@
         owner: root
         group: root
 
-    - name: Actualizar cache de repositorios
+    - name: Update repository cache
       become: true
       ansible.builtin.apt:
         update_cache: true
 
-    - name: Instalar Docker Engine
+    - name: Install Docker Engine
       become: true
       ansible.builtin.apt:
         name: "{{ item }}"
@@ -118,20 +118,29 @@
         - docker-buildx-plugin
         - docker-compose-plugin
 
-- name: Iniciar y habilitar docker como servicio
+- name: Get Docker version
+  ansible.builtin.command: docker --version
+  register: tools_docker_version_installed
+  changed_when: false
+
+- name: Display Docker version
+  ansible.builtin.debug:
+    msg: "{{ tools_docker_version_installed.stdout }}"
+
+- name: Start and enable Docker as a service
   become: true
   ansible.builtin.systemd:
     name: docker
     state: started
     enabled: true
 
-- name: Crear grupo Docker
+- name: Create Docker group
   become: true
   ansible.builtin.group:
     name: docker
     state: present
 
-- name: Agregar usuario al grupo Docker
+- name: Add user to Docker group
   become: true
   ansible.builtin.user:
     name: "{{ linux_username }}"

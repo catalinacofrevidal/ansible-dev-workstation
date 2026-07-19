@@ -1,11 +1,11 @@
 ---
-- name: Instalar y configurar Ansible con pipx
+- name: Install and configure ansible and ansible-lint using pipx
   vars:
     tools_pipx_env:
       PIPX_HOME: "{{ tools_pipx_home }}"
       PIPX_BIN_DIR: "{{ tools_pipx_bin_dir }}"
   block:
-    - name: Comprobar paquetes pipx instalados
+    - name: List installed pipx packages
       become: true
       ansible.builtin.command: pipx list
       environment: "{{ tools_pipx_env }}"
@@ -13,7 +13,7 @@
       changed_when: false
       failed_when: false
 
-    - name: Instalar paquetes ansible con pipx
+    - name: Install ansible and ansible-lint using pipx
       become: true
       ansible.builtin.command: pipx install {{ item.package }}
       environment: "{{ tools_pipx_env }}"
@@ -26,7 +26,7 @@
         - package: ansible-lint
           creates: "{{ tools_pipx_home }}/venvs/ansible-lint"
 
-    - name: Ajustar propietario de instalación pipx
+    - name: Fix permissions for pipx directories
       become: true
       ansible.builtin.file:
         path: "{{ item }}"
@@ -38,3 +38,23 @@
         - "{{ tools_pipx_home }}"
         - "{{ tools_pipx_bin_dir }}"
       when: "'ansible-core' not in tools_pipx_list.stdout or 'ansible-lint' not in tools_pipx_list.stdout"
+
+- name: Get ansible version
+  become: true
+  ansible.builtin.command: /home/{{ linux_username }}/.local/bin/ansible --version
+  register: tools_ansible_version_installed
+  changed_when: false
+
+- name: Display ansible version
+  ansible.builtin.debug:
+    msg: "{{ tools_ansible_version_installed.stdout_lines[0] }}"
+
+- name: Get ansible-lint version
+  become: true
+  ansible.builtin.command: /home/{{ linux_username }}/.local/bin/ansible-lint --version
+  register: tools_ansible_lint_version_installed
+  changed_when: false
+
+- name: Display ansible-lint version
+  ansible.builtin.debug:
+    msg: "{{ tools_ansible_lint_version_installed.stdout_lines[0] }}"

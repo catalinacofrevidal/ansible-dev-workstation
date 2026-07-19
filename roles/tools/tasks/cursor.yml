@@ -1,5 +1,5 @@
 ---
-- name: Crear directorio de Aplicaciones
+- name: Create Applications directory
   become: true
   ansible.builtin.file:
     path: "/home/{{ linux_username }}/Applications"
@@ -8,7 +8,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Descargar e Instalar Cursor
+- name: Download Cursor AppImage
   become: true
   ansible.builtin.get_url:
     url: "https://api2.cursor.sh/updates/download/golden/linux-x64/cursor/2.0"
@@ -18,7 +18,7 @@
     group: "{{ linux_username }}"
     timeout: 180
 
-- name: Agregar desktop entry para Cursor
+- name: Add Cursor to desktop applications
   become: true
   ansible.builtin.template:
     src: cursor.desktop.j2
@@ -29,7 +29,7 @@
   vars:
     tools_cursor_appimage_filename: "Cursor-2.0.AppImage"
 
-- name: Copiar icono de Cursor
+- name: Copy Cursor icon to Applications directory
   become: true
   ansible.builtin.copy:
     src: co.anysphere.cursor.png
@@ -38,7 +38,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Actualizar base de datos de aplicaciones desktop
+- name: Update desktop database
   become: true
   ansible.builtin.command: update-desktop-database /usr/share/applications
   changed_when: false

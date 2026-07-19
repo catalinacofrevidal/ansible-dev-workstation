@@ -1,25 +1,25 @@
 ---
-- name: Instalar mkpasswd en Fedora
+- name: Install mkpasswd in Fedora
   become: true
   ansible.builtin.dnf:
     name: mkpasswd
     state: present
   when: ansible_facts['os_family'] == "RedHat"
 
-- name: Instalar whois en Ubuntu
+- name: Install whois in Ubuntu
   become: true
   ansible.builtin.apt:
     name: whois
     state: present
   when: ansible_facts['os_family'] == "Debian"
 
-- name: Crear grupo "{{ linux_username }}"
+- name: Create group "{{ linux_username }}"
   become: true
   ansible.builtin.group:
     name: "{{ linux_username }}"
     state: present
 
-- name: Generar hash de contraseña
+- name: Generate password hash
   become: true
   ansible.builtin.shell: |
     set -o pipefail
@@ -29,7 +29,7 @@
   args:
     executable: /bin/bash
 
-- name: Crear usuario "{{ linux_username }}"
+- name: Create user "{{ linux_username }}"
   become: true
   ansible.builtin.user:
     name: "{{ linux_username }}"
@@ -47,7 +47,7 @@
     ssh_key_file: ".ssh/id_rsa"
     update_password: on_create
 
-- name: Permitir sudo sin contraseña para "{{ linux_username }}"
+- name: Allow sudo without password for "{{ linux_username }}"
   become: true
   ansible.builtin.copy:
     dest: /etc/sudoers.d/{{ linux_username }}

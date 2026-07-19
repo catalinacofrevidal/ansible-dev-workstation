@@ -1,5 +1,5 @@
 ---
-- name: Clonar repositorio de Oh My ZSH
+- name: Clone Oh My ZSH repository
   become: true
   ansible.builtin.git:
     repo: https://github.com/ohmyzsh/ohmyzsh.git
@@ -7,7 +7,7 @@
     version: master
     update: false
 
-- name: Clonar repositorio de plugin zsh-syntax-highlighting
+- name: Clone zsh-syntax-highlighting plugin repository
   become: true
   ansible.builtin.git:
     repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
@@ -15,7 +15,7 @@
     version: master
     update: false
 
-- name: Clonar repositorio de tema powerlevel10k
+- name: Clone powerlevel10k theme repository
   become: true
   ansible.builtin.git:
     repo: https://github.com/romkatv/powerlevel10k.git
@@ -23,7 +23,7 @@
     version: master
     update: false
 
-- name: Cambiar propietario y grupo del directorio de Oh My ZSH
+- name: Change owner and group of Oh My ZSH directory
   become: true
   ansible.builtin.file:
     path: "/home/{{ linux_username }}/.oh-my-zsh"
@@ -32,7 +32,7 @@
     state: directory
     mode: "0755"
 
-- name: Copiar archivo de configuración de ZSH para usuario "{{ linux_username }}"
+- name: Copy ZSH configuration file for user "{{ linux_username }}"
   become: true
   ansible.builtin.copy:
     src: files/zshrc
@@ -41,7 +41,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Copiar archivo de configuración de Powerlevel10k para usuario "{{ linux_username }}"
+- name: Copy Powerlevel10k configuration file for user "{{ linux_username }}"
   become: true
   ansible.builtin.copy:
     src: files/p10k.zsh

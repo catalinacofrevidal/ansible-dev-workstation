@@ -1,5 +1,5 @@
 ---
-- name: Crear directorio de plugins
+- name: Create plugins directory
   become: true
   ansible.builtin.file:
     path: "/home/{{ linux_username }}/.config/terminator/plugins"
@@ -8,12 +8,12 @@
     group: "{{ linux_username }}"
     mode: "0755"
 
-- name: Crear headers para GitHub API
+- name: Create headers for GitHub API
   ansible.builtin.set_fact:
     tools_gh_headers: "{{ {'Authorization': 'Bearer ' ~ github_token} }}"
   when: github_token is defined and github_token | length > 0
 
-- name: Obtener plugin Terminator Themes
+- name: Fetch Terminator Themes plugin
   become: true
   vars:
     tools_gh_api_headers: "{{ (tools_gh_headers | default({})) | combine({'Accept': 'application/vnd.github.v3.raw'}) }}"
@@ -23,7 +23,7 @@
     return_content: true
   register: tools_gh_plugin
 
-- name: Guardar plugin Terminator Themes
+- name: Save Terminator Themes plugin
   become: true
   ansible.builtin.copy:
     content: "{{ tools_gh_plugin.content }}"
@@ -32,7 +32,7 @@
     owner: "{{ linux_username }}"
     group: "{{ linux_username }}"
 
-- name: Copiar archivo de configuración de Terminator para usuario "{{ linux_username }}"
+- name: Copy Terminator configuration file for user "{{ linux_username }}"
   become: true
   ansible.builtin.copy:
     src: files/terminator_config

@@ -1,38 +1,41 @@
 ---
-- name: Instalar Python
+- name: Install Python
   ansible.builtin.include_tasks: python.yml
 
-- name: Instalar Docker
+- name: Install Docker
   ansible.builtin.include_tasks: docker.yml
 
-- name: Instalar herramientas de Kubernetes
+- name: Install Kubernetes tools
   ansible.builtin.include_tasks: k8s.yml
 
-- name: Instalar Go
+- name: Install Go
   ansible.builtin.include_tasks: go.yml
 
-- name: Instalar Vagrant
+- name: Install Vagrant
   ansible.builtin.include_tasks: vagrant.yml
 
-- name: Instalar Visual Studio Code
+- name: Install Visual Studio Code
   ansible.builtin.include_tasks: vscode.yml
 
-- name: Configurar Terminator
+- name: Configure Terminator
   ansible.builtin.include_tasks: terminator.yml
 
-- name: Instalar VirtualBox
+- name: Install VirtualBox
   ansible.builtin.include_tasks: virtualbox.yml
 
-- name: Instalar Ansible
+- name: Install Ansible
   ansible.builtin.include_tasks: ansible.yml
 
-- name: Instalar Maven
+- name: Install Maven
   ansible.builtin.include_tasks: maven.yml
 
-- name: Instalar nvm
+- name: Install nvm
   ansible.builtin.include_tasks: nvm.yml
-# - name: Instalar Cursor
+
+- name: Print installed tool versions
+  ansible.builtin.include_tasks: overview.yml
+# - name: Install Cursor
 #   ansible.builtin.include_tasks: cursor.yml
 
-# - name: Instalar Obsidian
+# - name: Install Obsidian
 #  ansible.builtin.include_tasks: obsidian.yml

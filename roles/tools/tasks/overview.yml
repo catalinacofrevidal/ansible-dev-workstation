@@ -1,0 +1,36 @@
+---
+- name: Build installed tool version summary
+  ansible.builtin.set_fact:
+    tools_versions_summary:
+      python: "{{ tools_python_version_installed.stdout | default('not installed') }}"
+      pip: "{{ tools_pip_version_installed.stdout | default('not installed') }}"
+      docker: "{{ tools_docker_version_installed.stdout | default('not installed') }}"
+      go: "{{ tools_go_version_installed.stdout | default('not installed') }}"
+      kubectl: "{{ tools_kubectl_version_installed.stdout | default('not installed') }}"
+      minikube: "{{ tools_minikube_version_installed.stdout | default('not installed') }}"
+      maven: "{{ tools_maven_version_installed.stdout | default('not installed') }}"
+      ansible: "{{ tools_ansible_version_installed.stdout_lines[0] | default('not installed') }}"
+      ansible_lint: "{{ tools_ansible_lint_version_installed.stdout_lines[0] | default('not installed') }}"
+      vagrant: "{{ tools_vagrant_version_installed.stdout | default('not installed') }}"
+      virtualbox: "{{ tools_virtualbox_version_installed.stdout | default('not installed') }}"
+      vscode: "{{ tools_vscode_version_installed.stdout_lines[0] | default('not installed') }}"
+      nvm: "{{ tools_nvm_version_installed.stdout | default('not installed') }}"
+  changed_when: false
+
+- name: Display installed tool versions
+  ansible.builtin.debug:
+    msg:
+      - "Installed tool versions:"
+      - "Python: {{ tools_versions_summary.python }}"
+      - "Pip: {{ tools_versions_summary.pip }}"
+      - "Docker: {{ tools_versions_summary.docker }}"
+      - "Go: {{ tools_versions_summary.go }}"
+      - "kubectl: {{ tools_versions_summary.kubectl }}"
+      - "minikube: {{ tools_versions_summary.minikube }}"
+      - "Maven: {{ tools_versions_summary.maven }}"
+      - "Ansible: {{ tools_versions_summary.ansible }}"
+      - "ansible-lint: {{ tools_versions_summary.ansible_lint }}"
+      - "Vagrant: {{ tools_versions_summary.vagrant }}"
+      - "VirtualBox: {{ tools_versions_summary.virtualbox }}"
+      - "VS Code: {{ tools_versions_summary.vscode }}"
+      - "nvm: {{ tools_versions_summary.nvm }}"

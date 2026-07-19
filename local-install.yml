@@ -1,17 +1,17 @@
 ---
-- name: Instalación local en Ubuntu y Fedora
+- name: Local install in Ubuntu and Fedora
   hosts: localhost
   tasks:
-    - name: Imprimir información del sistema
+    - name: Print OS information
       ansible.builtin.debug:
-        msg: "Sistema operativo: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
-    - name: Instalar utilitarios necesarios
+        msg: "Operating System: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+    - name: Install utilities
       ansible.builtin.include_role:
         name: "tools"
         tasks_from: "utils.yml"
-    - name: Configurar usuario y shell zsh
+    - name: Configure user and zsh shell
       ansible.builtin.include_role:
         name: "user"
-    - name: Instalar herramientas
+    - name: Install tools
       ansible.builtin.include_role:
         name: "tools"
