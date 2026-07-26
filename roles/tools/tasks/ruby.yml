@@ -23,7 +23,7 @@
       become: true
       ansible.builtin.apt:
         name: extrepo
-        state: present
+        state: latest
 
     - name: Enable extrepo repository
       become: true
@@ -39,7 +39,7 @@
       become: true
       ansible.builtin.apt:
         name: "{{ item }}"
-        state: present
+        state: latest
       loop:
         - build-essential
         - rustc
@@ -61,7 +61,7 @@
       become: true
       ansible.builtin.dnf:
         name: "{{ item }}"
-        state: present
+        state: latest
       loop:
         - mise
 

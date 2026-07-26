@@ -21,7 +21,7 @@
       become: true
       ansible.builtin.dnf:
         name: vagrant
-        state: present
+        state: latest
 
 - name: Install Vagrant in Debian/Ubuntu
   when: ansible_facts['os_family'] == "Debian"
@@ -89,7 +89,7 @@
       become: true
       ansible.builtin.apt:
         name: vagrant
-        state: present
+        state: latest
 
 - name: Get Vagrant version
   ansible.builtin.command: vagrant --version

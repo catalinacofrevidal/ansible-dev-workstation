@@ -3,14 +3,14 @@
   become: true
   ansible.builtin.dnf:
     name: "java-{{ tools_java_version }}-openjdk"
-    state: present
+    state: latest
   when: ansible_facts['os_family'] == "RedHat"
 
 - name: Install Java in Ubuntu
   become: true
   ansible.builtin.apt:
     name: "openjdk-{{ tools_java_version }}-jdk"
-    state: present
+    state: latest
     update_cache: true
   when: ansible_facts['os_family'] == "Debian"
 
