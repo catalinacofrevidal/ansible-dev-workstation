@@ -57,7 +57,7 @@
     - name: Install VirtualBox
       become: true
       ansible.builtin.dnf:
-        name: VirtualBox-7.2*
+        name: VirtualBox-7.2
         state: latest
 
 - name: Install VirtualBox in Debian/Ubuntu
