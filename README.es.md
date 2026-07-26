@@ -9,6 +9,7 @@
 <p>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.md?ref_type=heads"><img alt=Readme in English src=https://img.shields.io/badge/readme-english-blue?style=for-the-badge></a>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/blob/main/README.es.md?ref_type=heads"><img alt=Readme in Spanish src=https://img.shields.io/badge/readme-spanish-blue?style=for-the-badge></a><br>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge&logo=gnu"></a>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/pipelines"><img alt="GitLab Pipeline Status" src="https://img.shields.io/gitlab/pipeline-status/catalinacofrevidal%2Fansible-dev-workstation?style=for-the-badge&logo=gitlab"></a>
   <a href="https://gitlab.com/catalinacofrevidal/ansible-dev-workstation/-/tags"><img alt="Latest Tag" src="https://img.shields.io/gitlab/v/tag/catalinacofrevidal%2Fansible-dev-workstation?sort=semver&style=for-the-badge&logo=semver"></a>
 </p>
@@ -96,3 +97,9 @@ Colección de roles Ansible para bootstrap y configuración de workstations Ubun
   ```bash
   vagrant up --provision
   ```
+
+## Licencia
+
+Este proyecto está licenciado bajo la GNU General Public License v3.0. Vea el archivo [LICENSE](LICENSE) para el texto completo.
+
+Copyright (C) 2026 Catalina Cofré Vidal
