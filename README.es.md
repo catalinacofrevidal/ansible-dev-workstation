@@ -27,8 +27,9 @@ Colección de roles Ansible para bootstrap y configuración de workstations Ubun
 - **roles/tools**
   - Instalación y configuración de herramientas:
     - Ansible
-    - Docker, Kubectl
-    - Go, Python
+    - Docker, Kubectl, minikube
+    - Go, Python, pipx
+    - Ruby
     - Maven, nvm
     - Vagrant, VirtualBox
     - VSCode, Terminator
@@ -57,6 +58,8 @@ Colección de roles Ansible para bootstrap y configuración de workstations Ubun
   - telnet
   - net-tools
   - desktop-file-utils
+  - traceroute
+  - acl
 - **Utilidades por OS**:
   - **Fedora**: `tools_fedora_utils`. Por defecto incluye:
     - dnf-plugins-core

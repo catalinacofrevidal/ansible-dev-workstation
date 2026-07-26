@@ -27,8 +27,9 @@ Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora w
 - **roles/tools**
   - Installation and configuration of tools:
     - Ansible
-    - Docker, Kubectl
-    - Go, Python
+    - Docker, Kubectl, minikube
+    - Go, Python, pipx
+    - Ruby
     - Maven, nvm
     - Vagrant, VirtualBox
     - VSCode, Terminator
@@ -57,6 +58,8 @@ Collection of Ansible roles for bootstrapping and configuring Ubuntu or Fedora w
   - telnet
   - net-tools
   - desktop-file-utils
+  - traceroute
+  - acl
 - **OS-specific Utilities**:
   - **Fedora**: `tools_fedora_utils`. By default includes:
     - dnf-plugins-core
