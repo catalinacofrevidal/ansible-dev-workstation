@@ -37,7 +37,7 @@
       become: true
       ansible.builtin.dnf:
         name: "{{ item }}"
-        state: present
+        state: latest
       loop:
         - docker-ce
         - docker-ce-cli
@@ -110,7 +110,7 @@
       become: true
       ansible.builtin.apt:
         name: "{{ item }}"
-        state: present
+        state: latest
       loop:
         - docker-ce
         - docker-ce-cli

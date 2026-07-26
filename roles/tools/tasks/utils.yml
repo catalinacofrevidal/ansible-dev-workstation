@@ -11,7 +11,7 @@
       become: true
       ansible.builtin.dnf:
         name: "{{ item }}"
-        state: present
+        state: latest
       loop: "{{ tools_fedora_pkgs }}"
 
 - name: Install utilities in Ubuntu
@@ -26,5 +26,5 @@
       become: true
       ansible.builtin.apt:
         name: "{{ item }}"
-        state: present
+        state: latest
       loop: "{{ tools_ubuntu_pkgs }}"

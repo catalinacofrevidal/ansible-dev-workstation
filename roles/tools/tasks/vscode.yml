@@ -27,7 +27,7 @@
       become: true
       ansible.builtin.dnf:
         name: code
-        state: present
+        state: latest
 
 - name: Install Visual Studio Code in Ubuntu
   when: ansible_facts['os_family'] == "Debian"
@@ -93,7 +93,7 @@
       become: true
       ansible.builtin.apt:
         name: code
-        state: present
+        state: latest
 
 - name: Get Visual Studio Code version
   ansible.builtin.command: code --version

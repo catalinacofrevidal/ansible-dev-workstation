@@ -13,18 +13,32 @@
       changed_when: false
       failed_when: false
 
-    - name: Install ansible and ansible-lint using pipx
+    - name: Install ansible-core
       become: true
-      ansible.builtin.command: pipx install {{ item.package }}
+      ansible.builtin.command: pipx install ansible-core
       environment: "{{ tools_pipx_env }}"
       args:
-        creates: "{{ item.creates }}"
-      when: item.package not in tools_pipx_list.stdout
+        creates: "{{ tools_pipx_home }}/venvs/ansible-core"
+      when: "'ansible-core' not in tools_pipx_list.stdout"
+
+    - name: Install ansible-lint
+      become: true
+      ansible.builtin.command: pipx install ansible-lint
+      environment: "{{ tools_pipx_env }}"
+      args:
+        creates: "{{ tools_pipx_home }}/venvs/ansible-lint"
+      when: "'ansible-lint' not in tools_pipx_list.stdout"
+
+    - name: Upgrade ansible and ansible-lint if already installed
+      become: true
+      ansible.builtin.command: pipx upgrade {{ item }}
+      environment: "{{ tools_pipx_env }}"
+      when: item in tools_pipx_list.stdout
       loop:
-        - package: ansible-core
-          creates: "{{ tools_pipx_home }}/venvs/ansible-core"
-        - package: ansible-lint
-          creates: "{{ tools_pipx_home }}/venvs/ansible-lint"
+        - ansible-core
+        - ansible-lint
+      register: tools_ansible_upgrade_result
+      changed_when: "'upgraded' in tools_ansible_upgrade_result.stdout"
 
     - name: Fix permissions for pipx directories
       become: true
@@ -37,7 +51,6 @@
       loop:
         - "{{ tools_pipx_home }}"
         - "{{ tools_pipx_bin_dir }}"
-      when: "'ansible-core' not in tools_pipx_list.stdout or 'ansible-lint' not in tools_pipx_list.stdout"
 
 - name: Get ansible version
   become: true

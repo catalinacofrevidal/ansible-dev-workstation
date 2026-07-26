@@ -58,7 +58,7 @@
       become: true
       ansible.builtin.dnf:
         name: VirtualBox-7.2*
-        state: present
+        state: latest
 
 - name: Install VirtualBox in Debian/Ubuntu
   when: ansible_facts['os_family'] == "Debian"
@@ -126,7 +126,7 @@
       become: true
       ansible.builtin.apt:
         name: virtualbox-7.2*
-        state: present
+        state: latest
 
 - name: Get VirtualBox version
   ansible.builtin.command: VBoxManage --version

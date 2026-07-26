@@ -14,7 +14,7 @@
       become: true
       ansible.builtin.apt:
         name: ttf-mscorefonts-installer
-        state: present
+        state: latest
         update_cache: true
 
 - name: Install Microsoft Core fonts (Fedora)
@@ -28,7 +28,7 @@
           - cabextract
           - xorg-x11-font-utils
           - fontconfig
-        state: present
+        state: latest
 
     - name: Download RPM msttcore-fonts-installer from SourceForge
       become: true
