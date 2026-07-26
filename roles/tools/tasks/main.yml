@@ -32,6 +32,9 @@
 - name: Install nvm
   ansible.builtin.include_tasks: nvm.yml
 
+- name: Install Ruby
+  ansible.builtin.include_tasks: ruby.yml
+
 - name: Print installed tool versions
   ansible.builtin.include_tasks: overview.yml
 # - name: Install Cursor
