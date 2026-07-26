@@ -23,6 +23,7 @@ tools_common_utils:
   - net-tools
   - desktop-file-utils
   - traceroute
+  - acl
 
 tools_fedora_utils:
   - dnf-plugins-core

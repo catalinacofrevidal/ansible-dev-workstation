@@ -3,6 +3,7 @@ Vagrant.configure('2') do |config|
     fedora.vm.box = 'cloud-image/fedora-43'
     fedora.vm.hostname = 'fedora'
     fedora.vm.network 'private_network', ip: '192.168.100.10'
+    fedora.vm.disk :disk, size: "20GB", primary: true
     fedora.vm.provider 'virtualbox' do |vb|
       vb.memory = '4096'
     end
@@ -21,6 +22,7 @@ Vagrant.configure('2') do |config|
     ubuntu.vm.box = 'cloud-image/ubuntu-26.04'
     ubuntu.vm.hostname = 'ubuntu'
     ubuntu.vm.network 'private_network', ip: '192.168.100.20'
+    ubuntu.vm.disk :disk, size: "20GB", primary: true
     ubuntu.vm.provider 'virtualbox' do |vb|
       vb.memory = '4096'
     end

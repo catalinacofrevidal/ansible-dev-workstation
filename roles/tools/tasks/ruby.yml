@@ -1,0 +1,107 @@
+---
+- name: Create mise directory
+  become: true
+  ansible.builtin.file:
+    path: "/home/{{ linux_username }}/.local/{{ item }}"
+    state: directory
+    owner: "{{ linux_username }}"
+    group: "{{ linux_username }}"
+    mode: "0755"
+  loop:
+    - state/mise/trusted-configs
+    - share/mise/migrations
+
+- name: Install Mise on Debian-based systems
+  when: ansible_facts['os_family'] == "Debian"
+  block:
+    - name: Update apt cache
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install extrepo package
+      become: true
+      ansible.builtin.apt:
+        name: extrepo
+        state: present
+
+    - name: Enable extrepo repository
+      become: true
+      ansible.builtin.command: extrepo enable mise
+      changed_when: false
+
+    - name: Update apt cache
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install Ruby dependencies
+      become: true
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - build-essential
+        - rustc
+        - libssl-dev
+        - libyaml-dev
+        - zlib1g-dev
+        - libgmp-dev
+        - mise
+
+- name: Install Mise on RedHat-based systems
+  when: ansible_facts['os_family'] == "RedHat"
+  block:
+    - name: Enable extrepo repository
+      become: true
+      ansible.builtin.command: "dnf copr enable jdxcode/mise -y"
+      changed_when: false
+
+    - name: Install Ruby dependencies
+      become: true
+      ansible.builtin.dnf:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - mise
+
+- name: Configure mise
+  become: true
+  become_user: "{{ linux_username }}"
+  ansible.builtin.shell: |
+    source /home/{{ linux_username }}/.zshrc && mise settings set ruby.compile false
+  args:
+    executable: /bin/zsh
+  changed_when: false
+
+- name: Install Ruby using mise
+  become: true
+  become_user: "{{ linux_username }}"
+  ansible.builtin.shell: |
+    source /home/{{ linux_username }}/.zshrc && mise install ruby@4 && mise use --global ruby@4
+  args:
+    executable: /bin/zsh
+  changed_when: false
+
+- name: Verify Ruby installation
+  become: true
+  become_user: "{{ linux_username }}"
+  ansible.builtin.shell: |
+    source /home/{{ linux_username }}/.zshrc && ruby --version
+  args:
+    executable: /bin/zsh
+  register: tools_ruby_version_installed
+  changed_when: false
+
+- name: Display Ruby version
+  ansible.builtin.debug:
+    msg: "{{ tools_ruby_version_installed.stdout }}"
+
+- name: Gem update
+  become: true
+  become_user: "{{ linux_username }}"
+  ansible.builtin.shell: |
+    source /home/{{ linux_username }}/.zshrc && gem update --system
+  args:
+    executable: /bin/zsh
+  changed_when: false

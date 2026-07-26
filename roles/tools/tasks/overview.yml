@@ -15,6 +15,7 @@
       virtualbox: "{{ tools_virtualbox_version_installed.stdout | default('not installed') }}"
       vscode: "{{ tools_vscode_version_installed.stdout_lines[0] | default('not installed') }}"
       nvm: "{{ tools_nvm_version_installed.stdout | default('not installed') }}"
+      ruby: "{{ tools_ruby_version_installed.stdout | default('not installed') }}"
   changed_when: false
 
 - name: Display installed tool versions
@@ -34,3 +35,4 @@
       - "VirtualBox: {{ tools_versions_summary.virtualbox }}"
       - "VS Code: {{ tools_versions_summary.vscode }}"
       - "nvm: {{ tools_versions_summary.nvm }}"
+      - "Ruby: {{ tools_versions_summary.ruby }}"
